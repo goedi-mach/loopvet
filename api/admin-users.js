@@ -1,12 +1,12 @@
 // api/admin-users.js
 // Vercel serverless function — handles Supabase admin user operations (admin only).
-// Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. Optional: SITE_URL (where invite links land).
+// Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. Also SITE_URL (where invite links land, e.g. https://clinic.example.org).
 
 import { requireRole } from './_auth.js';
 
 const SUPABASE_URL     = process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const SITE_URL         = (process.env.SITE_URL || 'https://clinic.phpchi.org').replace(/\/+$/, '');
+const SITE_URL         = (process.env.SITE_URL || '').replace(/\/+$/, '');
 const REDIRECT_TO      = `${SITE_URL}/set-password`;
 
 const ROLES    = ['volunteer', 'staff', 'admin'];
@@ -49,6 +49,10 @@ function audit(caller, action, details) {
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  if (!SITE_URL) {
+    return res.status(500).json({ error: 'SITE_URL is not set. Add it in your hosting environment variables.' });
   }
 
   // Admins only.
