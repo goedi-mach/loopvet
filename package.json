@@ -1,0 +1,23 @@
+{
+  "name": "loopy",
+  "version": "1.0.0",
+  "description": "Open-source clinic management web app for community vaccine clinics: registration, vaccine logging, rabies certificates, reminders and reporting.",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/goedi-mach/loopy.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-only",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/goedi-mach/loopy/issues"
+  },
+  "homepage": "https://github.com/goedi-mach/loopy#readme",
+  "dependencies": {
+    "svix": "^1.96.1"
+  }
+}

@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Nunito+Sans:wght@400;600&display=swap');
+
+:root {
+  --navy: var(--brand-primary, #1a3a8f);
+  --navy-dark: var(--brand-primary-dark, #122a6e);
+  --navy-mid: var(--brand-primary-mid, #4a6cc0);
+  --navy-light: var(--brand-primary-light, #dce6f9);
+  --coral: var(--brand-accent, #f28b82);
+  --coral-dark: var(--brand-accent-dark, #d96b62);
+  --coral-light: var(--brand-accent-light, #fde8e6);
+  --text: #1a1a2e;
+  --text-muted: #5a6380;
+  --border: #c8d3ec;
+  --radius: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { font-family: 'Nunito Sans', sans-serif; color: var(--text); }
