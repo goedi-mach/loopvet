@@ -18,7 +18,7 @@ Do not paste real client, pet, or email data into a report. If you reached real 
 
 In scope: the code in this repository, including the serverless functions in `api/`, the React app in `clinic-web/`, and the database migrations in `supabase/`.
 
-Out of scope: third-party services we depend on (Supabase, Vercel, Resend, DeepL) and social engineering of volunteers or staff.
+Out of scope: third-party services we depend on (Supabase, Vercel, Resend) and social engineering of volunteers or staff.
 
 ## Supported versions
 
