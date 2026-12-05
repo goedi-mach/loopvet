@@ -13,16 +13,16 @@ LoopVet covers the whole clinic day and what comes after: client and pet registr
 
 ## Tech stack
 
-| Layer                   | Tool                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| Frontend                | React 19 + TypeScript, built with Vite (`clinic-web/`)                        |
-| Routing                 | React Router                                                                  |
-| Database, auth, storage | [Supabase](https://supabase.com) (Postgres + RLS, Auth, Storage)              |
-| Hosting + backend       | [Vercel](https://vercel.com) (static site + serverless functions in `api/`)   |
-| Email                   | [Resend](https://resend.com), with signed webhooks verified by `svix`         |
-| Translation             | DeepL (free tier), used for Spanish breed/color fields on rabies certificates |
-| PDFs                    | `pdf-lib` (certificates and waivers, generated in the browser)                |
-| Signatures              | `signature_pad` (waiver capture)                                              |
+| Layer                   | Tool                                                                        |
+| ----------------------- | --------------------------------------------------------------------------- |
+| Frontend                | React 19 + TypeScript, built with Vite (`clinic-web/`)                      |
+| Routing                 | React Router                                                                |
+| Database, auth, storage | [Supabase](https://supabase.com) (Postgres + RLS, Auth, Storage)            |
+| Hosting + backend       | [Vercel](https://vercel.com) (static site + serverless functions in `api/`) |
+| Email                   | [Resend](https://resend.com), with signed webhooks verified by `svix`       |
+| Translation             | Built-in Spanish → English word list for breeds and colors at registration  |
+| PDFs                    | `pdf-lib` (certificates and waivers, generated in the browser)              |
+| Signatures              | `signature_pad` (waiver capture)                                            |
 
 ---
 
@@ -36,7 +36,6 @@ api/                 Vercel serverless functions
   send-postclinic.js   post-clinic follow-up emails
   send-reminders.js    daily reminder run (cron)
   send-reminder-manual.js  manual reminder sends from the Reminders tool
-  translate.js         DeepL proxy for certificates
   webhooks/resend.js   Resend delivery/bounce/complaint events
 supabase/
   migrations/          the full database, built up in order (see Database)
@@ -102,6 +101,7 @@ The whole database lives in `supabase/migrations/`. Run in filename order on an 
    ```
 
    From then on, admins invite and manage everyone else from inside the app.
+
 5. Sign in, open **Settings** (`/tools/settings`) and fill in your organization, vets, vaccines, waiver and email details.
 
 ### Row Level Security
@@ -157,12 +157,11 @@ GitHub Actions run a build check on every pull request and push to `main`, plus 
 See [`.env.example`](.env.example) for a copy-paste template.
 
 | Variable                                      | Used by                                            |
-| --------------------------------------------- | -------------------------------------------------- |
+| --------------------------------------------- | -------------------------------------------------- | --- |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | React app (public by design; protected by RLS)     |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`   | Serverless functions (never expose to the browser) |
 | `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`     | Email sending and webhook verification             |
-| `CRON_SECRET`                                 | Authorizes the scheduled reminder run              |
-| `DEEPL_API_KEY`                               | Certificate translation                            |
+| `CRON_SECRET`                                 | Authorizes the scheduled reminder run              |     |
 | `SITE_URL`                                    | Where invite links land                            |
 
 ---
@@ -185,7 +184,7 @@ To use it as a fallback you would need more than the code. The old pages talked 
 
 ## Architecture
 
-A short diagram of how the browser, Supabase, the serverless functions, Resend and DeepL fit together is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+A short diagram of how the browser, Supabase, the serverless functions and Resend fit together is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ---
 
