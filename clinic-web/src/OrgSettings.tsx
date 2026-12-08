@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import ClinicNav from './components/ClinicNav'
 import SignatureDialog from './components/SignatureDialog'
 import VaccineTypesSettings from './VaccineTypesSettings'
+import ZipDataSettings from './ZipDataSettings'
 import { request, sbPatch, sbPost } from './lib/api'
 import { DEFAULT_SETTINGS, logoSrc, useSettings, type OrgSettings } from './lib/settings'
 import { loadVets, signatureUrlPath, type Vet } from './lib/vets'
@@ -159,7 +160,7 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
 
   return (
     // Stays mounted on every tab, so unsaved changes survive switching tabs
-    tab === 'medical' ? null : <form onSubmit={save}>
+    tab === 'medical' || tab === 'reports' ? null : <form onSubmit={save}>
       {msg && <div className={msg.type === 'error' ? 'warning-bar' : 'sh-success'}>{msg.text}</div>}
 
       {tab === 'org' && (
@@ -174,7 +175,7 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
             </div>
             <div className="sh-field">
               <label>City / region</label>
-              <input value={form.city_region || ''} placeholder="Chicago, IL" onChange={(e) => set('city_region', e.target.value)} />
+              <input value={form.city_region || ''} placeholder="Springfield, IL" onChange={(e) => set('city_region', e.target.value)} />
             </div>
           </div>
           <div className="sh-row">
@@ -607,12 +608,13 @@ function VetsSection() {
   )
 }
 
-type Tab = 'org' | 'medical' | 'comms'
+type Tab = 'org' | 'medical' | 'comms' | 'reports'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'org', label: '🏢 Organization' },
   { id: 'medical', label: '🩺 Medical' },
   { id: 'comms', label: '✉️ Communication' },
+  { id: 'reports', label: '📊 Reports' },
 ]
 
 export default function OrgSettingsPage() {
@@ -637,7 +639,7 @@ export default function OrgSettingsPage() {
             </button>
           ))}
         </div>
-        {tab !== 'medical' && (
+        {(tab === 'org' || tab === 'comms') && (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
             Save Settings saves the Organization and Communication tabs together.
           </p>
@@ -649,6 +651,7 @@ export default function OrgSettingsPage() {
             <VaccineTypesSettings />
           </>
         )}
+        {tab === 'reports' && <ZipDataSettings />}
       </div>
     </div>
   )

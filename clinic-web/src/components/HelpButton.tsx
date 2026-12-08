@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { CLINIC_GUIDE, type GuideLang } from '../lib/clinicGuide'
 import './HelpButton.css'
 
-const LANG_KEY = 'php_help_lang'
+const LANG_KEY = 'loopvet_help_lang'
 
 function loadLang(): GuideLang {
   try {

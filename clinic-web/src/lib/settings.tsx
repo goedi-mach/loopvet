@@ -7,7 +7,7 @@ import { DEFAULT_WAIVER_EN, DEFAULT_WAIVER_ES } from './waiver'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
-const CACHE_KEY = 'loopy_settings'
+const CACHE_KEY = 'loopvet_settings'
 
 export interface OrgSettings {
   org_name: string
@@ -154,7 +154,7 @@ export const useSettings = () => useContext(SettingsContext)
 // The uploaded logo, or the one bundled with the app
 export const logoSrc = (s: OrgSettings) => s.logo_url || '/logo.png'
 
-// "Chicago, IL" -> "Chicago"
+// "Springfield, IL" -> "Springfield"
 export const cityName = (s: OrgSettings) => (s.city_region || '').split(',')[0].trim()
 
 // How people can reach the organization: website without https://, else the email

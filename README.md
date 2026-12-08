@@ -119,7 +119,7 @@ A public bucket named `templates` holds the NASPHV Form 51 certificate template 
 
 ### Organization settings and vets
 
-The organization's name, contact details, logo, colors and default language live in the one-row `org_settings` table. Veterinarians live in the `vets` table: active vets are listed under "Administered By", and the primary vet's name, license number and signature go on rabies certificates. Admins edit both on the Settings page (`/tools/settings`); nothing about a specific clinic is built into the code.
+The organization's name, contact details, logo, colors and default language live in the one-row `org_settings` table. Veterinarians live in the `vets` table: active vets are listed under "Administered By", and the primary vet's name, license number and signature go on rabies certificates. Admins edit both on the Settings page (`/tools/settings`); nothing about a specific clinic is built into the code. The optional income and population figures behind the ZIP demographics table on Reports live in `zip_demographics`; admins upload them as a CSV under Settings → Reports.
 
 ---
 

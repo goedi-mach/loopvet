@@ -302,13 +302,13 @@ export default function Records() {
   }
 
   function exportClients() {
-    downloadCsv('php_clients.csv', [
+    downloadCsv('loopvet-clients.csv', [
       ['Name', 'Phone', 'Email', 'Address', 'Clinic Date'],
       ...shownClients.map((c) => [c.name, c.phone, c.email, addr(c), fmtNumeric(c.event_date)]),
     ])
   }
   function exportVax() {
-    downloadCsv('php_pets_vaccines.csv', [
+    downloadCsv('loopvet-pets-vaccines.csv', [
       ['Pet Name', 'Species', 'Breed', 'Owner', 'Vaccine', 'Date Given', 'Tag #', 'Lot #'],
       ...shownVax.map((r) => [
         r.pet.name, r.pet.species, r.pet.breed, r.owner,

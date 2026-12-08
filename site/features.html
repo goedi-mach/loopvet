@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features · LoopVet</title>
+<meta name="description" content="LoopVet is free, open-source software for running community vaccine clinics: bilingual registration, vaccine logging, rabies certificates, reminders and reports.">
+<meta property="og:title" content="Features · LoopVet">
+<meta property="og:description" content="LoopVet is free, open-source software for running community vaccine clinics: bilingual registration, vaccine logging, rabies certificates, reminders and reports.">
+<meta property="og:image" content="assets/logo.png">
+<link rel="alternate" hreflang="en" href="features.html">
+<link rel="alternate" hreflang="es" href="es/features.html">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="loop-rule"></div>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="">LoopVet</a>
+  <button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="main" id="nav"><a href="features.html" aria-current="page">Features</a><a href="self-hosting.html">Self-hosting</a><a href="about.html">About</a><a href="https://github.com/goedi-mach/loopvet">GitHub</a><a class="lang" href="es/features.html" hreflang="es" lang="es">Español</a></nav>
+</div></header>
+<main id="main">
+
+<div class="page-head"><div class="wrap"><h1>Features</h1><p>A tour of everything LoopVet does, from the first QR scan to the reminder that brings a family back for their booster.</p></div></div>
+<section style="padding-top:10px"><div class="wrap"><div class="tour">
+<div class="card" style="--c:var(--blue)"><div><span class="tag">Before the clinic</span><h2>Public registration</h2></div><ul><li>Bilingual form families open from a QR code, with up to three pets per visit</li><li>Waiver signed on screen, saved with the exact wording the client agreed to</li><li>Spanish breed and color answers stored in English for volunteers and staff</li><li>Goes through a single database function, so the public never touches client tables</li></ul></div>
+<div class="card" style="--c:var(--orange)"><div><span class="tag">Clinic day</span><h2>Intake on one page</h2></div><ul><li>Search by name, phone or email, with accent-insensitive matching</li><li>Walk-in registration with duplicate warnings</li><li>Edit client and pet details in place; notes for the next volunteer</li><li>Archive pets and clients instead of deleting them, so history is kept</li><li>Built-in quick-start guide in English and Spanish behind a “?” button</li></ul></div>
+<div class="card" style="--c:var(--green)"><div><span class="tag">Clinic day</span><h2>Vaccines and microchips</h2></div><ul><li>Log each vaccine with lot, duration, date and who administered it</li><li>Vaccine lot inventory with expiration tracking</li><li>Microchip logging per pet</li><li>“Give at next clinic” flags when the vet defers a vaccine</li></ul></div>
+<div class="card" style="--c:var(--pink)"><div><span class="tag">Discharge</span><h2>Certificates and records</h2></div><ul><li>Rabies certificates (NASPHV Form 51) filled in the browser with the primary vet's license and signature</li><li>Email a certificate to the client, or generate certificates in bulk</li><li>Printable pet record in English or Spanish</li><li>Close out an event with a prompt to log wasted doses</li></ul></div>
+<div class="card" style="--c:var(--red)"><div><span class="tag">After the clinic</span><h2>Emails and reminders</h2></div><ul><li>Post-clinic follow-up emails sent in batches, without duplicates</li><li>Daily reminders before boosters are due, plus manual sends</li><li>Triggers based on microchip status, intact pets, ZIP code and due dates</li><li>Delivery, bounce and complaint tracking from signed webhooks</li></ul></div>
+<div class="card" style="--c:var(--brown)"><div><span class="tag">Behind the scenes</span><h2>Records, reports and settings</h2></div><ul><li>Searchable client and pet database with CSV export</li><li>Reports on vaccines, species, ZIP codes, returning families and waste</li><li>Merge tool for duplicate clients</li><li>Settings page for your organization, vets, vaccines, waiver and emails</li><li>Volunteer, staff and admin roles, enforced by the database</li></ul></div>
+</div></div></section>
+<section class="alt"><div class="wrap grid two">
+  <div><h2>Built on proven, free-tier-friendly tools</h2><p>React and TypeScript in the browser, Supabase (Postgres, Auth, Storage) for data with Row Level Security on every table, Vercel for hosting and serverless functions, and Resend for email. Certificates and waivers are made in the browser with pdf-lib.</p></div>
+  <div><h2>Good to know</h2><p>LoopVet currently handles dogs and cats, in English and Spanish. Barcode scanning for vaccine vials, annual renewal reminders and spay/neuter clinic support are on the roadmap.</p></div>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div><a class="brand" href="index.html" style="font-size:1.1rem"><img src="assets/logo.svg" alt="" style="width:26px;height:26px">LoopVet</a></div>
+  <div>Free and open source under the <a href="https://github.com/goedi-mach/loopvet/blob/main/LICENSE">AGPL-3.0</a>.<br>Built for and used by <a href="https://peoplehelpingpets.org">People Helping Pets</a>, Chicago.</div>
+  <div><a href="https://github.com/goedi-mach/loopvet">Source code</a><br><a href="https://github.com/goedi-mach/loopvet/blob/main/SECURITY.md">Report a security issue</a></div>
+</div></footer>
+<script>
+  const b = document.querySelector('.menu-toggle'), n = document.getElementById('nav');
+  b.addEventListener('click', () => { const o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+</script>
+</body>
+</html>

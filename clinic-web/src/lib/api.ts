@@ -4,7 +4,7 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export function authHeaders(): Record<string, string> {
-  const token = localStorage.getItem('php_token')
+  const token = localStorage.getItem('loopvet_token')
   return {
     'Content-Type': 'application/json',
     apikey: SUPABASE_ANON_KEY,

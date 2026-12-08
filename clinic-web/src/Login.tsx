@@ -55,7 +55,7 @@ export default function Login() {
 
   // Runs once on load: skip the form if already signed in
   useEffect(() => {
-    const saved = localStorage.getItem('php_token')
+    const saved = localStorage.getItem('loopvet_token')
     if (saved) goTo(pageForRole(getRoleFromToken(saved)))
   }, [])
 
@@ -76,9 +76,9 @@ export default function Login() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error_description || data.msg || 'Login failed')
 
-      localStorage.setItem('php_token', data.access_token)
-      localStorage.setItem('php_refresh_token', data.refresh_token)
-      localStorage.setItem('php_email', email.trim())
+      localStorage.setItem('loopvet_token', data.access_token)
+      localStorage.setItem('loopvet_refresh_token', data.refresh_token)
+      localStorage.setItem('loopvet_email', email.trim())
       goTo(pageForRole(getRoleFromToken(data.access_token)))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
@@ -87,9 +87,9 @@ export default function Login() {
   }
 
   function devSignOut() {
-    localStorage.removeItem('php_token')
-    localStorage.removeItem('php_refresh_token')
-    localStorage.removeItem('php_email')
+    localStorage.removeItem('loopvet_token')
+    localStorage.removeItem('loopvet_refresh_token')
+    localStorage.removeItem('loopvet_email')
     setDestination('')
     setLoading(false)
   }

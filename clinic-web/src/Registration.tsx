@@ -216,7 +216,7 @@ export default function Registration() {
                 <input type="email" value={client.email} placeholder="correo@ejemplo.com" autoComplete="email" onChange={(e) => setC('email', e.target.value)} />
               </Field>
               <Field en="Phone" es="Teléfono">
-                <input type="tel" value={client.phone} placeholder="(773) 555-0100" autoComplete="tel" onChange={(e) => setC('phone', e.target.value)} />
+                <input type="tel" value={client.phone} placeholder="(555) 555-0100" autoComplete="tel" onChange={(e) => setC('phone', e.target.value)} />
               </Field>
             </div>
             <Field en="Street Address" es="Dirección">
@@ -224,13 +224,13 @@ export default function Registration() {
             </Field>
             <div className="reg-row three">
               <Field en="City" es="Ciudad">
-                <input value={client.city} placeholder="Chicago" autoComplete="address-level2" onChange={(e) => setC('city', e.target.value)} />
+                <input value={client.city} placeholder="Springfield" autoComplete="address-level2" onChange={(e) => setC('city', e.target.value)} />
               </Field>
               <Field en="State" es="Estado">
-                <input value={client.state} placeholder="IL" maxLength={2} style={{ textTransform: 'uppercase' }} autoComplete="address-level1" onChange={(e) => setC('state', e.target.value)} />
+                <input value={client.state} placeholder="ST" maxLength={2} style={{ textTransform: 'uppercase' }} autoComplete="address-level1" onChange={(e) => setC('state', e.target.value)} />
               </Field>
               <Field en="ZIP Code" es="Código Postal">
-                <input value={client.zip} placeholder="60608" maxLength={10} autoComplete="postal-code" onChange={(e) => setC('zip', e.target.value)} />
+                <input value={client.zip} placeholder="12345" maxLength={10} autoComplete="postal-code" onChange={(e) => setC('zip', e.target.value)} />
               </Field>
             </div>
             <div className="reg-field">

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de instalación · LoopVet</title>
+<meta name="description" content="LoopVet es software libre y gratuito para clínicas comunitarias de vacunación: registro bilingüe, vacunas, certificados de rabia, recordatorios e informes.">
+<meta property="og:title" content="Guía de instalación · LoopVet">
+<meta property="og:description" content="LoopVet es software libre y gratuito para clínicas comunitarias de vacunación: registro bilingüe, vacunas, certificados de rabia, recordatorios e informes.">
+<meta property="og:image" content="../assets/logo.png">
+<link rel="alternate" hreflang="en" href="../self-hosting.html">
+<link rel="alternate" hreflang="es" href="self-hosting.html">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<div class="loop-rule"></div>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="">LoopVet</a>
+  <button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menú</button>
+  <nav class="main" id="nav"><a href="features.html">Funciones</a><a href="self-hosting.html" aria-current="page">Instalación</a><a href="about.html">Acerca de</a><a href="https://github.com/goedi-mach/loopvet">GitHub</a><a class="lang" href="../self-hosting.html" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<main id="main">
+
+<div class="page-head"><div class="wrap"><h1>Guía de instalación</h1>
+<p>Instale su propia copia de LoopVet para su organización. Toma alrededor de una hora, y todo lo que sigue cabe en los planes gratuitos de cada servicio para una clínica comunitaria típica.</p>
+<ul class="toc"><li><a href="#antes">Antes de empezar</a></li><li><a href="#pasos">Pasos</a></li><li><a href="#variables">Variables de entorno</a></li><li><a href="#despues">Después de instalar</a></li></ul>
+</div></div>
+
+<section id="antes" style="padding-top:10px"><div class="wrap">
+  <h2>Antes de empezar</h2>
+  <div class="grid">
+    <div class="card" style="--c:var(--green)"><h3>Cuentas</h3><ul><li>GitHub</li><li>Supabase (base de datos e inicio de sesión)</li><li>Vercel (hospedaje)</li><li>Resend (correo)</li></ul></div>
+    <div class="card" style="--c:var(--orange)"><h3>Tenga listo</h3><ul><li>Un dominio o subdominio para la aplicación, por ejemplo <code>clinica.suorg.org</code></li><li>El PDF rellenable del certificado de rabia NASPHV 51</li><li>Los nombres, números de licencia y firmas de sus veterinarios</li></ul></div>
+    <div class="card" style="--c:var(--blue)"><h3>Conocimientos</h3><p>No hace falta programar. Copiará algunos valores entre paneles y pegará archivos SQL en Supabase. La referencia técnica completa está en el <a href="https://github.com/goedi-mach/loopvet#readme">README</a> (en inglés).</p></div>
+  </div>
+</div></section>
+
+<section id="pasos"><div class="wrap">
+  <h2>Pasos</h2>
+  <ol class="steps">
+    <li style="--c:var(--blue)"><h3>Copie el código</h3><p>En GitHub, abra <a href="https://github.com/goedi-mach/loopvet">goedi-mach/loopvet</a> y haga clic en <b>Fork</b> para crear su propia copia. Publicará la aplicación desde esa copia.</p></li>
+    <li style="--c:var(--orange)"><h3>Cree la base de datos</h3>
+      <ol><li>Cree un proyecto nuevo en Supabase.</li>
+      <li>Ejecute cada archivo de <code>supabase/migrations/</code> en orden por nombre, empezando con <code>20260101000000_baseline.sql</code>. Pegue cada uno en el <b>SQL Editor</b> y ejecútelo, o use la CLI de Supabase:
+<pre><code>supabase link --project-ref &lt;su-project-ref&gt;
+supabase db push</code></pre></li>
+      <li>En <b>Storage</b>, suba su PDF rellenable del certificado de rabia al bucket <code>templates</code>, con el nombre exacto <code>RabiesVacCert.pdf</code>.</li></ol></li>
+    <li style="--c:var(--green)"><h3>Cree su primer administrador</h3>
+      <p>En Supabase vaya a <b>Authentication → Users</b> y agréguese. Luego convierta esa cuenta en administrador desde el SQL Editor:</p>
+<pre><code>update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'
+where email = 'usted@suorg.org';</code></pre>
+      <p>A las demás personas las invitará después desde la aplicación.</p></li>
+    <li style="--c:var(--pink)"><h3>Configure el correo</h3>
+      <ol><li>En Resend, agregue y verifique el dominio desde el que enviará.</li>
+      <li>Cree una clave de API.</li>
+      <li>Agregue un webhook hacia <code>https://&lt;dominio-de-su-app&gt;/api/webhooks/resend</code> para eventos de entrega, rebote y queja, y copie su clave de firma (signing secret).</li></ol></li>
+    <li style="--c:var(--red)"><h3>Publique en Vercel</h3>
+      <ol><li>En Vercel, elija <b>Add New → Project</b> e importe su copia. Deje el directorio raíz como <code>./</code>; el archivo <code>vercel.json</code> incluido se encarga de la compilación.</li>
+      <li>Agregue las variables de entorno de la tabla de abajo y publique.</li>
+      <li>Agregue su dominio en <b>Settings → Domains</b>.</li></ol>
+      <div class="callout">Marque cada secreto (clave de servicio, clave de Resend, secreto del webhook, secreto del cron) como <b>Sensitive</b> en Vercel para que nadie pueda volver a leerlo.</div></li>
+    <li style="--c:var(--brown)"><h3>Complete la configuración</h3><p>Inicie sesión, abra <b>Settings</b> y agregue el nombre, logo, colores y zona horaria de su organización, sus veterinarios y sus firmas, sus vacunas, el texto de la exención y los datos de correo. Luego invite a su equipo desde <b>User Management</b>.</p></li>
+  </ol>
+</div></section>
+
+<section id="variables" class="alt"><div class="wrap">
+  <h2>Variables de entorno</h2>
+  <p class="section-intro">Configúrelas en Vercel en <b>Settings → Environment Variables</b>. Hay una plantilla en <a href="https://github.com/goedi-mach/loopvet/blob/main/.env.example"><code>.env.example</code></a>.</p>
+  <table class="env">
+    <tr><th>Variable</th><th>Dónde encontrarla</th><th>¿Secreta?</th></tr>
+    <tr><td><code>VITE_SUPABASE_URL</code></td><td>Supabase → Project Settings → API</td><td>No</td></tr>
+    <tr><td><code>VITE_SUPABASE_ANON_KEY</code></td><td>Supabase → API Keys (la clave pública anon)</td><td>No, la protege RLS</td></tr>
+    <tr><td><code>SUPABASE_URL</code></td><td>Igual que <code>VITE_SUPABASE_URL</code></td><td>No</td></tr>
+    <tr><td><code>SUPABASE_SERVICE_ROLE_KEY</code></td><td>Supabase → API Keys (clave secreta)</td><td><b>Sí</b></td></tr>
+    <tr><td><code>RESEND_API_KEY</code></td><td>Resend → API Keys</td><td><b>Sí</b></td></tr>
+    <tr><td><code>RESEND_WEBHOOK_SECRET</code></td><td>Resend → Webhooks → signing secret</td><td><b>Sí</b></td></tr>
+    <tr><td><code>CRON_SECRET</code></td><td>Cualquier texto largo y aleatorio que usted invente</td><td><b>Sí</b></td></tr>
+    <tr><td><code>SITE_URL</code></td><td>La dirección de su app, por ejemplo <code>https://clinica.suorg.org</code>. Obligatoria: ahí llegan los enlaces de invitación.</td><td>No</td></tr>
+  </table>
+</div></section>
+
+<section id="despues"><div class="wrap">
+  <h2>Después de instalar</h2>
+  <div class="grid">
+    <div class="card" style="--c:var(--green)"><h3>Recordatorios</h3><p>El envío diario de recordatorios está programado en <code>vercel.json</code> a las 10:00 UTC. Revise la página Reminders al día siguiente para confirmar que funcionó.</p></div>
+    <div class="card" style="--c:var(--blue)"><h3>Mantenga activa la base de datos</h3><p>Los proyectos gratuitos de Supabase se pausan si no se usan. El flujo de keep-alive incluido la consulta dos veces por semana; agregue <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> como secretos de GitHub Actions en su copia.</p></div>
+    <div class="card" style="--c:var(--orange)"><h3>Actualizaciones</h3><p>Use <b>Sync fork</b> en GitHub para traer versiones nuevas. Si una actualización agrega archivos a <code>supabase/migrations/</code>, ejecútelos también en su base de datos.</p></div>
+  </div>
+  <p style="margin-top:24px">¿Tiene problemas? <a href="https://github.com/goedi-mach/loopvet/issues">Abra un issue</a> en GitHub. Para problemas de seguridad, siga la <a href="https://github.com/goedi-mach/loopvet/blob/main/SECURITY.md">política de seguridad</a>.</p>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div><a class="brand" href="index.html" style="font-size:1.1rem"><img src="../assets/logo.svg" alt="" style="width:26px;height:26px">LoopVet</a></div>
+  <div>Gratis y de código abierto bajo la licencia <a href="https://github.com/goedi-mach/loopvet/blob/main/LICENSE">AGPL-3.0</a>.<br>Creado para y usado por <a href="https://peoplehelpingpets.org">People Helping Pets</a>, Chicago.</div>
+  <div><a href="https://github.com/goedi-mach/loopvet">Código fuente</a><br><a href="https://github.com/goedi-mach/loopvet/blob/main/SECURITY.md">Reportar un problema de seguridad</a></div>
+</div></footer>
+<script>
+  const b = document.querySelector('.menu-toggle'), n = document.getElementById('nav');
+  b.addEventListener('click', () => { const o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+</script>
+</body>
+</html>

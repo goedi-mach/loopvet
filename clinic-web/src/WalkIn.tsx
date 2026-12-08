@@ -156,7 +156,7 @@ export default function WalkIn({ onSaved, onUseExisting, onClose }: Props) {
           </div>
           <div className="form-field">
             <label>Phone</label>
-            <input type="tel" value={c.phone} placeholder="(773) 555-0100" onChange={(e) => setField('phone', e.target.value)} />
+            <input type="tel" value={c.phone} placeholder="(555) 555-0100" onChange={(e) => setField('phone', e.target.value)} />
           </div>
         </div>
         <div className="form-field">
@@ -170,16 +170,16 @@ export default function WalkIn({ onSaved, onUseExisting, onClose }: Props) {
         <div className="form-row">
           <div className="form-field">
             <label>City</label>
-            <input value={c.city} placeholder="Chicago" onChange={(e) => setField('city', e.target.value)} />
+            <input value={c.city} placeholder="Springfield" onChange={(e) => setField('city', e.target.value)} />
           </div>
           <div className="form-field">
             <label>State</label>
-            <input maxLength={2} value={c.state} placeholder="IL" onChange={(e) => setField('state', e.target.value)} />
+            <input maxLength={2} value={c.state} placeholder="ST" onChange={(e) => setField('state', e.target.value)} />
           </div>
         </div>
         <div className="form-field">
           <label>ZIP</label>
-          <input maxLength={10} value={c.zip} placeholder="60601" onChange={(e) => setField('zip', e.target.value)} />
+          <input maxLength={10} value={c.zip} placeholder="12345" onChange={(e) => setField('zip', e.target.value)} />
         </div>
 
         <hr className="walkin-divider" />

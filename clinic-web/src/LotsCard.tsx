@@ -27,7 +27,7 @@ const emptyForm = { type: '', lot: '', maker: '', product: '', exp: '' }
 const fmtDate = (d: string | null) =>
   d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
 
-// Date n months before today (Chicago), as YYYY-MM-DD
+// Date n months before today (on this device), as YYYY-MM-DD
 function monthsAgo(n: number) {
   const d = new Date(todayStr() + 'T12:00:00')
   d.setMonth(d.getMonth() - n)

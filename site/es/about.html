@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acerca de · LoopVet</title>
+<meta name="description" content="LoopVet es software libre y gratuito para clínicas comunitarias de vacunación: registro bilingüe, vacunas, certificados de rabia, recordatorios e informes.">
+<meta property="og:title" content="Acerca de · LoopVet">
+<meta property="og:description" content="LoopVet es software libre y gratuito para clínicas comunitarias de vacunación: registro bilingüe, vacunas, certificados de rabia, recordatorios e informes.">
+<meta property="og:image" content="../assets/logo.png">
+<link rel="alternate" hreflang="en" href="../about.html">
+<link rel="alternate" hreflang="es" href="about.html">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<div class="loop-rule"></div>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="">LoopVet</a>
+  <button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menú</button>
+  <nav class="main" id="nav"><a href="features.html">Funciones</a><a href="self-hosting.html">Instalación</a><a href="about.html" aria-current="page">Acerca de</a><a href="https://github.com/goedi-mach/loopvet">GitHub</a><a class="lang" href="../about.html" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<main id="main">
+
+<div class="page-head"><div class="wrap"><h1>Acerca de LoopVet</h1>
+<p>Creado por una pequeña organización de Chicago para sus propias clínicas, y luego abierto para cualquiera que haga el mismo trabajo.</p></div></div>
+<section style="padding-top:10px"><div class="wrap prose">
+  <h2>Empezó con People Helping Pets</h2>
+  <p><a href="https://peoplehelpingpets.org">People Helping Pets</a> es una organización sin fines de lucro de Chicago fundada en 2026, con una veterinaria entre sus cofundadores. Organiza clínicas de vacunación gratuitas y bilingües (inglés y español) para perros y gatos en barrios donde es difícil conseguir atención veterinaria.</p>
+  <p>Los días de clínica son intensos. Las familias hacen fila con sus mascotas, los voluntarios rotan entre recepción y salida, y la veterinaria necesita que cada certificado de rabia esté correcto. En lugar de lidiar con formularios en papel y hojas de cálculo, People Helping Pets creó su propia herramienta, y hoy LoopVet maneja sus clínicas.</p>
+  <p class="quote">Un buen programa no debería ser un lujo para quienes hacen más bien con menos dinero.</p>
+  <h2>¿Por qué código abierto?</h2>
+  <p>Refugios, rescatistas y clínicas comunitarias de todas partes enfrentan los mismos problemas con presupuestos más pequeños que nadie. En lugar de vender LoopVet, People Helping Pets lo publicó con la licencia AGPL-3.0 para que cualquier organización pueda usarlo, cambiarlo y compartir sus mejoras.</p>
+  <h2>¿Por qué “LoopVet”?</h2>
+  <p>El nombre y el logo vienen del Loop de Chicago, donde las líneas de colores del tren ‘L’ rodean el centro. En el logo, las líneas forman un circuito alrededor de una huella, igual que LoopVet acompaña a cada familia desde el registro hasta su próxima visita.</p>
+  <h2>Participe</h2>
+  <ul>
+    <li>Úselo en su organización con la <a href="self-hosting.html">guía de instalación</a>.</li>
+    <li>Reporte errores o proponga funciones en los <a href="https://github.com/goedi-mach/loopvet/issues">issues de GitHub</a>.</li>
+    <li>Apoye a las clínicas donde todo empezó en <a href="https://peoplehelpingpets.org">peoplehelpingpets.org</a>.</li>
+  </ul>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div><a class="brand" href="index.html" style="font-size:1.1rem"><img src="../assets/logo.svg" alt="" style="width:26px;height:26px">LoopVet</a></div>
+  <div>Gratis y de código abierto bajo la licencia <a href="https://github.com/goedi-mach/loopvet/blob/main/LICENSE">AGPL-3.0</a>.<br>Creado para y usado por <a href="https://peoplehelpingpets.org">People Helping Pets</a>, Chicago.</div>
+  <div><a href="https://github.com/goedi-mach/loopvet">Código fuente</a><br><a href="https://github.com/goedi-mach/loopvet/blob/main/SECURITY.md">Reportar un problema de seguridad</a></div>
+</div></footer>
+<script>
+  const b = document.querySelector('.menu-toggle'), n = document.getElementById('nav');
+  b.addEventListener('click', () => { const o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+</script>
+</body>
+</html>
