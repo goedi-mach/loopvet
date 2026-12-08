@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorrido · LoopVet</title>
+<meta name="description" content="Recorra un día de clínica en LoopVet: registro bilingüe, exención firmada, admisión, registro de vacunas, certificados de rabia, recordatorios, reportes y configuración.">
+<meta property="og:title" content="Recorrido · LoopVet">
+<meta property="og:description" content="Recorra un día de clínica en LoopVet: registro bilingüe, exención firmada, admisión, registro de vacunas, certificados de rabia, recordatorios, reportes y configuración.">
+<meta property="og:image" content="../assets/logo.png">
+<link rel="alternate" hreflang="en" href="../tour.html">
+<link rel="alternate" hreflang="es" href="tour.html">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/tour.css">
+</head>
+<body class="tour-page">
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="loop-rule"></div>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="">LoopVet</a>
+  <button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menú</button>
+  <nav class="main" id="nav"><a href="features.html">Funciones</a><a href="tour.html" aria-current="page">Recorrido</a><a href="self-hosting.html">Instalación</a><a href="about.html">Acerca de</a><a href="https://github.com/goedi-mach/loopvet">GitHub</a><a class="lang" href="../tour.html" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<main id="main">
+
+<div class="page-head"><div class="wrap"><h1>Haga el recorrido</h1><p>Acompañe a una familia durante un día de clínica, desde el código QR en la entrada hasta el recordatorio que la trae de vuelta. Siga bajando y la pantalla de la aplicación lo acompaña.</p></div></div>
+
+<div class="wrap"><div class="scrolly">
+<div class="steps-col">
+<div class="step" data-screen="register" style="--c:var(--blue)"><span class="step-dot"></span><span class="tag">1 · Registro</span><h2>Las familias se registran en su teléfono</h2><p>Ponga un código QR en la entrada. Mientras esperan en la fila, las familias llenan un formulario corto en inglés o español y agregan hasta tres mascotas.</p><span class="who">📱 Cualquier persona con el enlace</span></div>
+<div class="step" data-screen="sign" style="--c:var(--blue)"><span class="step-dot"></span><span class="tag">2 · Exención</span><h2>Firman la exención en la pantalla</h2><p>La exención aparece en el idioma de la familia y se firma con el dedo. LoopVet guarda el texto exacto que aceptaron junto con su firma.</p><span class="who">📱 Cualquier persona con el enlace</span></div>
+<div class="step" data-screen="intake" style="--c:var(--orange)"><span class="step-dot"></span><span class="tag">3 · Admisión</span><h2>Los voluntarios las encuentran en segundos</h2><p>Busque por nombre, teléfono o correo, con o sin acentos. Respuestas en español como “mestizo” y “negro y blanco” aparecen en inglés para el equipo. Quienes llegan sin registro usan un formulario rápido que avisa si ya existen.</p><span class="who">🙋 Voluntario</span></div>
+<div class="step" data-screen="vaccinate" style="--c:var(--green)"><span class="step-dot"></span><span class="tag">4 · Vacunación</span><h2>Registre cada vacuna con su lote</h2><p>Elija la vacuna y el lote. Los lotes vencidos se bloquean, la próxima fecha se calcula sola y la familia queda como dada de alta automáticamente.</p><span class="who">🙋 Voluntario</span></div>
+<div class="step" data-screen="cert" style="--c:var(--pink)"><span class="step-dot"></span><span class="tag">5 · Certificado</span><h2>Un certificado de rabia listo para entregar</h2><p>LoopVet llena el formulario NASPHV 51 con el nombre, la licencia y la firma del veterinario. Descárguelo, envíelo por correo o imprima el expediente de la mascota en inglés o español.</p><span class="who">🙋 Voluntario</span></div>
+<div class="step" data-screen="reminders" style="--c:var(--red)"><span class="step-dot"></span><span class="tag">6 · Seguimiento</span><h2>Los recordatorios se envían solos</h2><p>Cada mañana LoopVet escribe a las familias cuyo refuerzo vence en dos semanas, y otra vez a una semana, en ambos idiomas. Después de cada clínica, los correos de agradecimiento salen todos juntos.</p><span class="who">🧑‍💼 Personal</span></div>
+<div class="step" data-screen="reports" style="--c:var(--brown)"><span class="step-dot"></span><span class="tag">7 · Reportes</span><h2>Cifras listas para sus donantes</h2><p>Vacunas aplicadas, familias y mascotas atendidas, especies, códigos postales, familias que regresan y dosis desperdiciadas, para cualquier periodo, con exportación a CSV.</p><span class="who">🧑‍💼 Personal</span></div>
+<div class="step" data-screen="settings" style="--c:var(--blue)"><span class="step-dot"></span><span class="tag">8 · Configuración</span><h2>Hágalo suyo, sin tocar código</h2><p>Su nombre, logo, colores, veterinarios, vacunas, exención y datos de correo están en la página de Configuración. Cambie un color y toda la aplicación lo sigue.</p><span class="who">🔑 Administrador</span></div>
+</div>
+<div class="stage-col"><div class="stage">
+
+<!-- 1. Registration on a phone -->
+<div class="screen frame-phone" data-screen="register" aria-hidden="true"><div class="phone-glass"><div class="phone-notch"></div>
+ <div class="app reg">
+  <div class="reg-scroll go" style="--to:-352px">
+   <div class="reg-head"><img src="../assets/logo.svg" alt=""><h3>Vaccine Clinic Registration<span class="sub">Registro para Clínica de Vacunas</span></h3><div class="org">Maple Street Community Pet Clinic</div></div>
+   <div class="reg-card"><div class="reg-title">👤 Your Information / Su Información</div>
+    <div class="fld"><div class="lbl">Full Name / <span class="es">Nombre Completo</span></div><div class="input"><span class="type" style="--n:13;--d:0.3s">Rosa Martínez</span></div></div>
+    <div class="fld"><div class="lbl">Phone / <span class="es">Teléfono</span></div><div class="input"><span class="type" style="--n:14;--d:1.2s">(555) 555-0142</span></div></div>
+    <div class="fld"><div class="lbl">ZIP Code / <span class="es">Código Postal</span></div><div class="input"><span class="type" style="--n:5;--d:2s;--dur:0.4s">12345</span></div></div>
+    <div class="fld"><div class="lbl">Preferred Language / <span class="es">Idioma Preferido</span></div><div class="radios"><span class="radio"><i></i>English</span><span class="radio on" style="--d:2.4s"><i></i>Español</span></div></div>
+   </div>
+   <div class="reg-card"><div class="reg-title">🐾 Your Pets / Sus Mascotas</div>
+    <div class="tabs"><span class="on">Pet 1 / Mascota 1</span><span class="add">+ Add pet / Agregar</span></div>
+    <div class="row2"><div class="fld"><div class="lbl">Pet Name / <span class="es">Nombre</span></div><div class="input"><span class="type" style="--n:6;--d:4.3s;--dur:0.5s">Canelo</span></div></div>
+     <div class="fld"><div class="lbl">Species / <span class="es">Especie</span></div><div class="input sel"><span class="pop" style="--d:4.9s">Dog / Perro</span></div></div></div>
+    <div class="fld"><div class="lbl">Breed / <span class="es">Raza</span></div><div class="input"><span class="type" style="--n:7;--d:5.2s;--dur:0.6s">Mestizo</span></div></div>
+    <div class="fld"><div class="lbl">Colors / Markings / <span class="es">Colores / Marcas</span></div><div class="input"><span class="type" style="--n:14;--d:5.9s">Negro y blanco</span></div></div>
+   </div>
+  </div>
+ </div></div></div>
+
+<!-- 2. Waiver and signature -->
+<div class="screen frame-phone" data-screen="sign" aria-hidden="true"><div class="phone-glass"><div class="phone-notch"></div>
+ <div class="app reg"><div class="reg-scroll">
+  <div class="reg-card" style="margin-top:14px"><div class="reg-title">📋 Waiver / Exención de Responsabilidad</div>
+   <div class="tabs"><span>English</span><span class="on">Español</span></div>
+   <div class="waiver"><p>Autorizo a Maple Street Community Pet Clinic a vacunar a las mascotas registradas en este formulario.</p><p>Entiendo que las vacunas pueden causar reacciones leves, como cansancio o hinchazón en el lugar de la inyección, y que debo comunicarme con un veterinario si mi mascota no mejora.</p><p>Confirmo que la información que di es correcta.</p></div>
+   <div class="lbl" style="margin-top:10px">Signature / <span class="es">Firma</span></div>
+   <div class="sig"><svg viewBox="0 0 250 100" preserveAspectRatio="xMidYMid meet"><path d="M14,70 C22,30 34,22 38,44 C42,66 30,78 26,64 C22,50 46,36 58,52 C66,62 60,74 70,62 C78,52 82,40 90,52 C96,62 92,70 104,60 C116,50 120,44 128,56 C134,66 142,64 150,52 M168,40 C164,58 162,70 166,74 C172,60 178,44 184,58 C188,68 192,56 198,48 C202,60 204,70 210,66 M226,70 L230,70 M60,86 C110,80 170,78 236,82"/></svg></div>
+   <div class="small muted" style="font-style:italic;margin-top:4px">Sign above with your finger. / Firme arriba con su dedo.</div>
+  </div>
+  <div style="text-align:center;margin-top:6px"><span class="btn-c press" style="--d:3.6s">Submit Registration / Enviar Registro</span></div>
+ </div>
+ <div class="reg-done"><div class="big">✅</div><h4>Registration complete!<br>¡Registro completo!</h4><p>Thank you. Please let a volunteer know you are finished.<br><em>Gracias. Avise a un voluntario que terminó.</em></p></div>
+ </div></div></div>
+
+<!-- 3. Intake -->
+<div class="screen frame-browser" data-screen="intake" aria-hidden="true">
+ <div class="chrome"><i></i><i></i><i></i><div class="url">clinic.example.org/clinic</div></div>
+ <div class="app">
+  <div class="topnav"><div class="brandline">🐾 Clinic — Maple Street Community Pet Clinic</div><div class="navlinks"><span class="on">🏥 Clinic</span><span>📋 Records</span><span class="out">Sign Out</span></div></div>
+  <div class="banner">📍 Today: Vaccine Clinic · Maple Street Park · <span data-days="0">Today</span></div>
+  <div class="body"><div class="cols">
+   <div class="card"><div class="card-h"><span>Today's Clients</span><span class="btn-s">+ Walk-in</span></div><div class="card-b" style="padding:10px">
+    <div class="input" style="margin-bottom:8px">🔍 <span class="type" style="--n:4;--d:0.5s;--dur:0.6s">rosa</span></div>
+    <div style="margin-bottom:8px"><span class="pill on">All · 24</span><span class="pill">Registered</span><span class="pill">Discharged</span></div>
+    <div class="client-li pick"><div class="nm">Rosa Martínez <span class="badge b-reg">Registered</span></div><div class="mt">1 pet · Español · (555) 555-0142</div></div>
+    <div class="client-li"><div class="nm">James Carter <span class="badge b-dis">Discharged</span></div><div class="mt">2 pets · English</div></div>
+    <div class="client-li"><div class="nm">Lupita Hernández <span class="badge b-reg">Registered</span></div><div class="mt">3 pets · Español</div></div>
+    <div class="client-li"><div class="nm">Anh Nguyen <span class="badge b-dis">Discharged</span></div><div class="mt">1 pet · English</div></div>
+    <div class="client-li" style="border:none"><div class="nm">Darnell Brooks <span class="badge b-reg">Registered</span></div><div class="mt">2 pets · English</div></div>
+   </div></div>
+   <div>
+    <div class="card pop" style="--d:1.6s"><div class="card-b">
+     <div class="detail-name">Rosa Martínez <span class="badge b-reg">Registered</span><span class="badge">Español</span></div>
+     <div class="kv"><div><b>Phone</b>(555) 555-0142</div><div><b>Email</b>rosa.m@example.com</div><div><b>ZIP</b>12345</div></div>
+    </div></div>
+    <div class="card pop" style="--d:2s"><div class="card-h"><span>🐶 Canelo</span><span class="muted small" style="font-weight:700">Waiver signed ✓</span></div><div class="card-b">
+     <div class="kv"><div><b>Species</b>Dog</div><div><b>Breed</b>Mixed breed</div><div><b>Age</b>3 years</div><div><b>Colors</b>Black and white</div><div><b>Sex</b>Male</div><div><b>Microchip</b>Not sure</div></div>
+     <div class="xlate pop" style="--d:2.8s">🌎 Entered in Spanish as <b>“Mestizo”</b> and <b>“Negro y blanco”</b>, saved in English for the team.</div>
+    </div></div>
+   </div>
+  </div></div>
+ </div>
+</div>
+
+<!-- 4. Log a vaccine -->
+<div class="screen frame-browser" data-screen="vaccinate" aria-hidden="true">
+ <div class="chrome"><i></i><i></i><i></i><div class="url">clinic.example.org/clinic</div></div>
+ <div class="app">
+  <div class="topnav"><div class="brandline">🐾 Clinic — Maple Street Community Pet Clinic</div><div class="navlinks"><span class="on">🏥 Clinic</span><span>📋 Records</span><span class="out">Sign Out</span></div></div>
+  <div class="body" style="max-width:640px;margin:0 auto">
+   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="font:800 16px Nunito,sans-serif">Rosa Martínez · 🐶 Canelo</span><span class="status-swap"><span class="badge b-reg">Registered</span><span class="badge b-dis">Discharged</span></span></div>
+   <div class="card"><div class="card-h"><span>💉 Log Vaccine</span><span class="muted small">Canelo</span></div><div class="card-b">
+    <div class="row2">
+     <div class="fld"><div class="lbl">Vaccine Name *</div><div class="input sel"><span class="pop" style="--d:0.3s">Rabies</span></div></div>
+     <div class="fld"><div class="lbl">Lot / Serial # *</div><div class="input sel"><span class="pop" style="--d:0.7s">RV-2408A</span></div><div class="ok-note pop" style="--d:0.9s">✓ Exp <span data-days="460">later</span></div></div>
+    </div>
+    <div class="row2">
+     <div class="fld"><div class="lbl">Duration *</div><div class="input sel"><span class="pop" style="--d:1.1s">1 Year</span></div></div>
+     <div class="fld"><div class="lbl">Administered By</div><div class="input sel">Dr. Elena Ruiz</div></div>
+    </div>
+    <div class="row2">
+     <div class="fld"><div class="lbl">Date Given *</div><div class="input" data-days="0" data-fmt="iso">today</div></div>
+     <div class="fld"><div class="lbl">Next Due</div><div class="input"><span class="pop" style="--d:1.3s" data-days="365" data-fmt="iso">next year</span></div></div>
+    </div>
+    <div class="rabies-box"><div class="t">📋 NASPHV Form 51 — Rabies Certificate Fields</div>
+     <div class="row2">
+      <div class="fld"><div class="lbl">Rabies Tag #</div><div class="input" style="background:#fff"><span class="type" style="--n:10;--d:1.5s;--dur:0.7s">MS-0418</span></div></div>
+      <div class="fld"><div class="lbl">Colors / Markings</div><div class="input" style="background:#fff">Black and white</div></div>
+     </div>
+    </div>
+    <div style="margin-top:10px"><span class="btn-c press" style="--d:2.3s">Log Vaccine</span></div>
+   </div></div>
+  </div>
+  <div class="toast">✓ Rabies logged · Rosa marked Discharged</div>
+ </div>
+</div>
+
+<!-- 5. Rabies certificate -->
+<div class="screen frame-browser" data-screen="cert" aria-hidden="true">
+ <div class="chrome"><i></i><i></i><i></i><div class="url">clinic.example.org/clinic</div></div>
+ <div class="app">
+  <div class="topnav"><div class="brandline">🐾 Clinic — Maple Street Community Pet Clinic</div><div class="navlinks"><span class="on">🏥 Clinic</span><span>📋 Records</span><span class="out">Sign Out</span></div></div>
+  <div class="body" style="max-width:420px;margin-left:24px">
+   <div class="card"><div class="card-h"><span>📋 Vaccine History · Canelo</span></div><div class="card-b" style="padding:0">
+    <table><thead><tr><th>Vaccine</th><th>Given</th><th>Next due</th><th></th></tr></thead><tbody>
+     <tr><td><b>Rabies</b> · 1 yr</td><td data-days="0" data-fmt="short">Today</td><td data-days="365" data-fmt="short">Next year</td><td><span class="btn-o" style="padding:2px 7px;font-size:10.5px">⬇ cert</span></td></tr>
+     <tr><td><b>DAPP</b> · 3 wk</td><td data-days="0" data-fmt="short">Today</td><td data-days="21" data-fmt="short">3 weeks</td><td></td></tr>
+    </tbody></table>
+   </div></div>
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="btn-o press" style="--d:0.7s">⬇ Download Rabies Certificate</span><span class="btn-o">✉ Email to Client</span></div>
+   <div class="small muted" style="margin-top:12px">🖨 Print Canelo's record: <a style="color:var(--app-navy)">English</a> · <a style="color:var(--app-navy)">Español</a></div>
+  </div>
+  <div class="cert">
+   <h4>RABIES VACCINATION CERTIFICATE</h4><div class="form">NASPHV Form 51 · Maple Street Community Pet Clinic</div>
+   <div class="g">
+    <div><b>Owner</b>Rosa Martínez</div><div><b>Phone</b>(555) 555-0142</div>
+    <div><b>Animal</b>Canelo · Dog · Male</div><div><b>Breed / Colors</b>Mixed breed · Black and white</div>
+    <div><b>Vaccinated</b><span data-days="0">today</span></div><div><b>Next vaccination due</b><span data-days="365">next year</span></div>
+    <div><b>Product · Lot</b>Rabies (1-year) · RV-2408A</div><div><b>Tag #</b>MS-0418</div>
+   </div>
+   <div class="sigline"><svg viewBox="0 0 150 40"><path d="M6,28 C14,8 22,6 22,20 C22,32 12,34 14,24 C16,14 30,12 34,22 C38,30 42,20 48,16 C52,26 54,30 60,22 C66,14 70,22 74,26 C80,18 86,14 92,22 C96,28 104,26 110,18 C116,26 124,28 132,20 M20,36 C60,32 100,32 140,34"/></svg><div class="stamp">Elena Ruiz, DVM<br>License VET-12345</div></div>
+  </div>
+ </div>
+</div>
+
+<!-- 6. Reminders -->
+<div class="screen frame-browser" data-screen="reminders" aria-hidden="true">
+ <div class="chrome"><i></i><i></i><i></i><div class="url">clinic.example.org/tools/reminders</div></div>
+ <div class="app">
+  <div class="topnav"><div class="brandline">🐾 Reminders — Maple Street Community Pet Clinic</div><div class="navlinks"><span>🏥 Clinic</span><span>📊 Reports</span><span class="on">🏠 Staff Home</span><span class="out">Sign Out</span></div></div>
+  <div class="body">
+   <div class="rm-tabs"><span>✏️ Templates</span><span class="on">📅 Upcoming</span><span>📤 Sent Log</span><span>✉️ Manual</span><span>⚡ Triggers</span><span>⚠️ Failures</span></div>
+   <div class="card"><div class="card-h"><span>Upcoming Reminders — Next 30 Days</span><span class="btn-s">Refresh</span></div>
+    <table><thead><tr><th>Pet</th><th>Owner</th><th>Vaccine</th><th>Due</th><th>2-Week</th><th>1-Week</th></tr></thead><tbody>
+     <tr><td><b>Canelo</b></td><td>Rosa Martínez</td><td>DAPP booster</td><td data-days="14">in 2 weeks</td><td><span class="flip" style="--d:1.5s"><span class="badge b-pend">Pending</span><span class="badge b-dis">Sent</span></span></td><td><span class="badge b-pend">Pending</span></td></tr>
+     <tr><td><b>Luna</b></td><td>Lupita Hernández</td><td>FVRCP booster</td><td data-days="14">in 2 weeks</td><td><span class="flip" style="--d:1.7s"><span class="badge b-pend">Pending</span><span class="badge b-dis">Sent</span></span></td><td><span class="badge b-pend">Pending</span></td></tr>
+     <tr><td><b>Biscuit</b></td><td>James Carter</td><td>DAPP booster</td><td data-days="7">in 1 week</td><td><span class="badge b-dis">Sent</span></td><td><span class="flip" style="--d:1.9s"><span class="badge b-pend">Pending</span><span class="badge b-dis">Sent</span></span></td></tr>
+     <tr><td><b>Mochi</b></td><td>Anh Nguyen</td><td>Rabies</td><td data-days="22">in 3 weeks</td><td><span class="badge b-pend">Pending</span></td><td><span class="badge b-pend">Pending</span></td></tr>
+     <tr><td><b>Rocco</b></td><td>Darnell Brooks</td><td>Bordetella</td><td data-days="27">in 4 weeks</td><td><span class="badge b-pend">Pending</span></td><td><span class="badge b-pend">Pending</span></td></tr>
+    </tbody></table>
+   </div>
+  </div>
+  <div class="mail"><div class="from">From: Maple Street Community Pet Clinic · To: rosa.m@example.com</div>
+   <div class="subj">Canelo's booster is coming up / El refuerzo de Canelo se acerca</div>
+   <div>Hi Rosa! Canelo's <b>DAPP booster</b> is due on <span data-days="14">soon</span>. We have a Booster Clinic scheduled — we hope to see you there!</div>
+   <hr><div><em>¡Hola Rosa! El <b>refuerzo DAPP</b> de Canelo vence el <span data-days="14">pronto</span>. ¡Esperamos verlos en nuestra Clínica de Refuerzo!</em></div>
+  </div>
+ </div>
+</div>
+
+<!-- 7. Reports -->
+<div class="screen frame-browser" data-screen="reports" aria-hidden="true">
+ <div class="chrome"><i></i><i></i><i></i><div class="url">clinic.example.org/reports</div></div>
+ <div class="app">
+  <div class="topnav"><div class="brandline">🐾 Reports — Maple Street Community Pet Clinic</div><div class="navlinks"><span>🏥 Clinic</span><span class="on">📊 Reports</span><span>🏠 Staff Home</span><span class="out">Sign Out</span></div></div>
+  <div class="body">
+   <div class="page-title">📊 Reports &amp; Statistics</div>
+   <div class="stats">
+    <div class="stat" style="--sc:var(--app-navy)"><div class="l">Total Vaccines Given</div><div class="v" data-count="1284">1,284</div></div>
+    <div class="stat" style="--sc:var(--app-coral)"><div class="l">Unique Clients Served</div><div class="v" data-count="512">512</div></div>
+    <div class="stat" style="--sc:var(--app-green)"><div class="l">Unique Pets Vaccinated</div><div class="v" data-count="731">731</div></div>
+    <div class="stat" style="--sc:var(--app-amber)"><div class="l">Microchips on File</div><div class="v" data-count="206">206</div></div>
+    <div class="stat" style="--sc:#7c3aed"><div class="l">Clinic Events</div><div class="v" data-count="18">18</div></div>
+   </div>
+   <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:12px">
+    <div class="card"><div class="card-h"><span>💉 Vaccines by Type</span></div><div class="card-b bars">
+     <div class="r"><span>Rabies</span><div class="tr"><div class="f" style="--w:100%;--d:0.4s;background:var(--app-navy)"></div></div><b>498</b></div>
+     <div class="r"><span>DAPP</span><div class="tr"><div class="f" style="--w:72%;--d:0.55s;background:var(--app-coral)"></div></div><b>361</b></div>
+     <div class="r"><span>FVRCP</span><div class="tr"><div class="f" style="--w:50%;--d:0.7s;background:var(--app-green)"></div></div><b>247</b></div>
+     <div class="r"><span>Bordetella</span><div class="tr"><div class="f" style="--w:36%;--d:0.85s;background:var(--app-amber)"></div></div><b>178</b></div>
+    </div></div>
+    <div class="card"><div class="card-h"><span>🐾 Species Breakdown</span></div><div class="card-b">
+     <div class="donut"></div>
+     <div class="legend"><span><i style="background:var(--app-navy)"></i>Dogs 68%</span><span><i style="background:var(--app-coral)"></i>Cats 32%</span></div>
+    </div></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- 8. Settings -->
+<div class="screen frame-browser" data-screen="settings" aria-hidden="true">
+ <div class="chrome"><i></i><i></i><i></i><div class="url">clinic.example.org/tools/settings</div></div>
+ <div class="app">
+  <div class="topnav recolor"><div class="brandline">🐾 Settings — Maple Street Community Pet Clinic</div><div class="navlinks"><span>🏥 Clinic</span><span>📊 Reports</span><span class="on">🏠 Staff Home</span><span class="out">Sign Out</span></div></div>
+  <div class="body">
+   <div class="rm-tabs"><span class="on">🏢 Organization</span><span>🩺 Medical</span><span>✉️ Communication</span><span>📊 Reports</span></div>
+   <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:12px">
+    <div class="card"><div class="card-b">
+     <div class="fld"><div class="lbl">Organization name</div><div class="input">Maple Street Community Pet Clinic</div></div>
+     <div class="row2"><div class="fld"><div class="lbl">City / region</div><div class="input">Springfield, IL</div></div><div class="fld"><div class="lbl">Time zone</div><div class="input sel">America/Chicago</div></div></div>
+     <div class="fld"><div class="lbl">Colors</div><div class="swatches"><span class="swatch n1" style="background:#1a3a8f;box-shadow:0 0 0 2.5px var(--app-text)"></span><span class="swatch t1" style="background:#0f766e"></span><span class="swatch" style="background:#7c3aed"></span><span class="swatch" style="background:#b91c1c"></span><span class="small muted" style="margin-left:4px">Primary color</span></div></div>
+     <div class="fld"><div class="lbl">Preview</div><div class="mini"><div class="bar recolor">🐾 Clinic — Maple Street Community Pet Clinic</div><div class="bd"><span class="btn-c recolor-c">Log Vaccine</span><span class="muted">Buttons, headers and emails follow your colors.</span></div></div></div>
+    </div></div>
+    <div class="card"><div class="card-h"><span>🩺 Veterinarians</span></div><div class="card-b">
+     <div class="vet-row"><div><b>Dr. Elena Ruiz</b> <span class="badge">Primary</span><div class="small muted">License VET-12345</div></div><svg viewBox="0 0 150 40"><path d="M6,28 C14,8 22,6 22,20 C22,32 12,34 14,24 C16,14 30,12 34,22 C38,30 42,20 48,16 C52,26 54,30 60,22 C66,14 70,22 74,26 C80,18 86,14 92,22 C96,28 104,26 110,18 C116,26 124,28 132,20 M20,36 C60,32 100,32 140,34"/></svg></div>
+     <div class="vet-row" style="border:none"><div><b>Dr. Marcus Lee</b><div class="small muted">License VET-67890</div></div><span class="small muted">No signature yet</span></div>
+     <div class="small muted" style="margin-top:8px">Vaccines, the waiver (English and Spanish) and email settings each have their own tab.</div>
+    </div></div>
+   </div>
+  </div>
+  <svg class="cursor" viewBox="0 0 24 24" style="--cx0:420px;--cy0:440px;--cx1:100px;--cy1:282px;left:0;top:0"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#1a1a2e" stroke="#fff" stroke-width="1.5"/></svg>
+ </div>
+</div>
+
+<p class="stage-note">Una clínica y familias inventadas. Pantallas recreadas con los estilos de LoopVet. La aplicación del personal está en inglés.</p>
+</div></div>
+</div></div>
+
+<section><div class="wrap">
+  <div class="band">
+    <div><h2>¿Listos para usar LoopVet en su clínica?</h2><p>Es gratis y de código abierto. Funciona con los planes gratuitos de Supabase, Vercel y Resend.</p></div>
+    <div class="actions" style="margin:0"><a class="btn primary" href="self-hosting.html">Guía de instalación</a><a class="btn" href="features.html">Todas las funciones</a></div>
+  </div>
+  <p class="fine" style="margin-top:16px">Una clínica y familias inventadas. Pantallas recreadas con los estilos de LoopVet. La aplicación del personal está en inglés.</p>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div><a class="brand" href="index.html" style="font-size:1.1rem"><img src="../assets/logo.svg" alt="" style="width:26px;height:26px">LoopVet</a></div>
+  <div>Gratis y de código abierto bajo la licencia <a href="https://github.com/goedi-mach/loopvet/blob/main/LICENSE">AGPL-3.0</a>.<br>Creado para y usado por <a href="https://peoplehelpingpets.org">People Helping Pets</a>, Chicago.</div>
+  <div><a href="https://github.com/goedi-mach/loopvet">Código fuente</a><br><a href="https://github.com/goedi-mach/loopvet/blob/main/SECURITY.md">Reportar un problema de seguridad</a></div>
+</div></footer>
+<script src="../assets/tour.js"></script>
+</body>
+</html>
