@@ -1,7 +1,9 @@
 # LoopVet &#x1F43E;
 
-[![Build check](https://github.com/goedi-mach/loopy/actions/workflows/build-check.yml/badge.svg)](https://github.com/goedi-mach/loopy/actions/workflows/build-check.yml)
+[![Build check](https://github.com/goedi-mach/loopvet/actions/workflows/build-check.yml/badge.svg)](https://github.com/goedi-mach/loopvet/actions/workflows/build-check.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+
+**Project site and product tour: [goedi-mach.github.io/loopvet](https://goedi-mach.github.io/loopvet/)** (also [en español](https://goedi-mach.github.io/loopvet/es/)).
 
 Open-source clinic management web app for community vaccine clinics, shelters and nonprofits. Built for and used by [People Helping Pets](https://peoplehelpingpets.org), a Chicago nonprofit that runs free bilingual (English/Spanish) vaccine clinics for cats and dogs in underserved neighborhoods.
 
@@ -40,7 +42,8 @@ api/                 Vercel serverless functions
 supabase/
   migrations/          the full database, built up in order (see Database)
 docs/                  architecture notes
-.github/workflows/     build check, Supabase keep-alive
+site/                  project website (GitHub Pages), English and Spanish
+.github/workflows/     build check, Supabase keep-alive, project site publishing
 vercel.json            build settings, redirects, SPA rewrite, cron
 package.json           root dependencies for the serverless functions (svix)
 ```
