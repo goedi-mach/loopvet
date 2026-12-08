@@ -7,16 +7,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/goedi-mach/loopy.git"
+    "url": "git+https://github.com/goedi-mach/loopvet.git"
   },
   "keywords": [],
   "author": "",
   "license": "AGPL-3.0-only",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/goedi-mach/loopy/issues"
+    "url": "https://github.com/goedi-mach/loopvet/issues"
   },
-  "homepage": "https://github.com/goedi-mach/loopy#readme",
+  "homepage": "https://goedi-mach.github.io/loopvet/",
   "dependencies": {
     "svix": "^1.96.1"
   }
