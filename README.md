@@ -1,5 +1,7 @@
 # LoopVet &#x1F43E;
 
+<p align="center"><picture><source srcset="site/assets/loopvet-sign.svg" media="(prefers-reduced-motion: reduce)"><img src="site/assets/loopvet-sign-animated.svg" alt="LoopVet station sign" width="600"></picture></p>
+
 [![Build check](https://github.com/goedi-mach/loopvet/actions/workflows/build-check.yml/badge.svg)](https://github.com/goedi-mach/loopvet/actions/workflows/build-check.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 

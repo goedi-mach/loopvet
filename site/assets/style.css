@@ -75,6 +75,10 @@ nav.main a:hover { color: var(--blue); }
 .hero-art { position: relative; justify-self: center; width: min(360px, 80vw); }
 .hero-art img { width: 100%; height: auto; display: block; }
 .hero-art::after { content: ''; position: absolute; inset: 8% -6% -6% 8%; border: 2px dashed var(--line); border-radius: 40px; z-index: -1; }
+/* Home hero: the station sign. The page swaps in loopvet-sign-hero-still.svg for reduced motion. */
+.hero-art.sign { width: min(520px, 100%); }
+.hero-art.sign::after { display: none; }
+.hero-art.sign picture { display: block; }
 
 /* Page header (inner pages) */
 .page-head { padding: 60px 0 28px; }
@@ -141,6 +145,7 @@ footer.site a { color: var(--muted); }
 @media (max-width: 900px) {
   .hero .wrap { grid-template-columns: 1fr; }
   .hero-art { width: 220px; grid-row: 1; justify-self: start; }
+  .hero-art.sign { width: min(440px, 100%); }
   .grid { grid-template-columns: 1fr 1fr; }
   .tour .card { grid-template-columns: 1fr; gap: 8px; }
 }
