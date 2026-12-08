@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { sbGetAll } from './lib/api'
 import { dayNumber, fmtShort } from './lib/dates'
-import { TIER_LABEL, ZIP_DEMO, needTier } from './lib/zipDemo'
+import { TIER_LABEL, loadZipDemo, needTier, type ZipDemo } from './lib/zipDemo'
 import './Intake.css'
 
 interface EventLite {
@@ -159,7 +159,10 @@ export default function ReportExtras({ range, events }: { range: Range | null; e
   const zips = useLoad(async () => {
     if (!range) return null
     const f = (range.from ? `&event_date=gte.${range.from}` : '') + (range.to ? `&event_date=lte.${range.to}` : '')
-    const rows = await sbGetAll<{ zip: string | null }>(`clients?select=zip&archived=eq.false${f}&order=id.asc`)
+    const [rows, demo] = await Promise.all([
+      sbGetAll<{ zip: string | null }>(`clients?select=zip&archived=eq.false${f}&order=id.asc`),
+      loadZipDemo().catch(() => ({}) as Record<string, ZipDemo>), // the client counts still show without it
+    ])
     const counts = new Map<string, number>()
     let total = 0
     for (const r of rows) {
@@ -169,7 +172,7 @@ export default function ReportExtras({ range, events }: { range: Range | null; e
       counts.set(z, (counts.get(z) || 0) + 1)
     }
     const list = [...counts.entries()].filter(([, c]) => pct(c, total) >= 3).sort((a, b) => b[1] - a[1])
-    return { total, list }
+    return { total, list, demo }
   }, [range])
 
   return (
@@ -266,7 +269,7 @@ export default function ReportExtras({ range, events }: { range: Range | null; e
                         </thead>
                         <tbody>
                           {d.list.map(([zip, count]) => {
-                            const z = ZIP_DEMO[zip]
+                            const z = d.demo[zip]
                             return (
                               <tr key={zip}>
                                 <td className="mono">{zip}</td>
@@ -281,7 +284,11 @@ export default function ReportExtras({ range, events }: { range: Range | null; e
                           })}
                         </tbody>
                       </table>
-                      <p className="field-note">Source: US Census ACS 2024 5-year estimates. 🔴 High = income under $50k or poverty over 20% · 🟡 Med = under $75k or over 12% · 🟢 Low = above both.</p>
+                      <p className="field-note">
+                        {Object.keys(d.demo).length === 0
+                          ? 'No ZIP code data yet. An admin can add it in Settings → Reports. '
+                          : 'Figures from the ZIP code data in Settings → Reports. '}
+                        🔴 High = income under $50k or poverty over 20% · 🟡 Med = under $75k or over 12% · 🟢 Low = above both.</p>
                     </div>
                   )}
                 </>

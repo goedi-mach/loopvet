@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funciones · LoopVet</title>
+<meta name="description" content="LoopVet es software libre y gratuito para clínicas comunitarias de vacunación: registro bilingüe, vacunas, certificados de rabia, recordatorios e informes.">
+<meta property="og:title" content="Funciones · LoopVet">
+<meta property="og:description" content="LoopVet es software libre y gratuito para clínicas comunitarias de vacunación: registro bilingüe, vacunas, certificados de rabia, recordatorios e informes.">
+<meta property="og:image" content="../assets/logo.png">
+<link rel="alternate" hreflang="en" href="../features.html">
+<link rel="alternate" hreflang="es" href="features.html">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<div class="loop-rule"></div>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="">LoopVet</a>
+  <button class="menu-toggle" aria-expanded="false" aria-controls="nav">Menú</button>
+  <nav class="main" id="nav"><a href="features.html" aria-current="page">Funciones</a><a href="self-hosting.html">Instalación</a><a href="about.html">Acerca de</a><a href="https://github.com/goedi-mach/loopvet">GitHub</a><a class="lang" href="../features.html" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<main id="main">
+
+<div class="page-head"><div class="wrap"><h1>Funciones</h1><p>Un recorrido por todo lo que hace LoopVet, desde el primer escaneo del código QR hasta el recordatorio que trae a una familia de vuelta para su refuerzo.</p></div></div>
+<section style="padding-top:10px"><div class="wrap"><div class="tour">
+<div class="card" style="--c:var(--blue)"><div><span class="tag">Antes de la clínica</span><h2>Registro público</h2></div><ul><li>Formulario bilingüe que las familias abren con un código QR, con hasta tres mascotas por visita</li><li>Exención firmada en pantalla y guardada con el texto exacto que aceptó el cliente</li><li>Las razas y colores escritos en español se guardan en inglés para voluntarios y personal</li><li>Pasa por una sola función de la base de datos, así el público nunca toca las tablas de clientes</li></ul></div>
+<div class="card" style="--c:var(--orange)"><div><span class="tag">Día de clínica</span><h2>Recepción en una sola página</h2></div><ul><li>Búsqueda por nombre, teléfono o correo, sin importar los acentos</li><li>Registro de clientes sin cita con aviso de posibles duplicados</li><li>Edición de datos del cliente y la mascota en el mismo lugar; notas para el siguiente voluntario</li><li>Las mascotas y clientes se archivan en vez de borrarse, así se conserva el historial</li><li>Guía rápida en inglés y español detrás de un botón “?”</li></ul></div>
+<div class="card" style="--c:var(--green)"><div><span class="tag">Día de clínica</span><h2>Vacunas y microchips</h2></div><ul><li>Cada vacuna se anota con lote, duración, fecha y quién la aplicó</li><li>Inventario de lotes con control de vencimiento</li><li>Registro de microchip por mascota</li><li>Marcas de “aplicar en la próxima clínica” cuando el veterinario pospone una vacuna</li></ul></div>
+<div class="card" style="--c:var(--pink)"><div><span class="tag">Salida</span><h2>Certificados y registros</h2></div><ul><li>Certificados de rabia (formulario NASPHV 51) llenados en el navegador con la licencia y firma del veterinario principal</li><li>Envío del certificado por correo al cliente, o certificados en lote</li><li>Registro imprimible de la mascota en inglés o español</li><li>Cierre de evento con aviso para anotar dosis perdidas</li></ul></div>
+<div class="card" style="--c:var(--red)"><div><span class="tag">Después de la clínica</span><h2>Correos y recordatorios</h2></div><ul><li>Correos de seguimiento después de la clínica, enviados en lote y sin duplicados</li><li>Recordatorios diarios antes de que venza un refuerzo, y envíos manuales</li><li>Disparadores según microchip, mascotas sin esterilizar, código postal y fechas de vencimiento</li><li>Control de entregas, rebotes y quejas mediante webhooks firmados</li></ul></div>
+<div class="card" style="--c:var(--brown)"><div><span class="tag">Detrás de escena</span><h2>Registros, informes y configuración</h2></div><ul><li>Base de datos de clientes y mascotas con búsqueda y exportación a CSV</li><li>Informes de vacunas, especies, códigos postales, familias que regresan y dosis perdidas</li><li>Herramienta para unir clientes duplicados</li><li>Página de configuración para su organización, veterinarios, vacunas, exención y correos</li><li>Roles de voluntario, personal y administrador, aplicados por la base de datos</li></ul></div>
+</div></div></section>
+<section class="alt"><div class="wrap grid two">
+  <div><h2>Hecho con herramientas probadas y planes gratuitos</h2><p>React y TypeScript en el navegador, Supabase (Postgres, Auth, Storage) para los datos con seguridad por fila (RLS) en cada tabla, Vercel para el hospedaje y las funciones del servidor, y Resend para el correo. Los certificados y exenciones se generan en el navegador con pdf-lib.</p></div>
+  <div><h2>Bueno saber</h2><p>Por ahora LoopVet maneja perros y gatos, en inglés y español. El escaneo de códigos de barras de las vacunas, los recordatorios anuales de renovación y el apoyo para clínicas de esterilización están en planes.</p></div>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div><a class="brand" href="index.html" style="font-size:1.1rem"><img src="../assets/logo.svg" alt="" style="width:26px;height:26px">LoopVet</a></div>
+  <div>Gratis y de código abierto bajo la licencia <a href="https://github.com/goedi-mach/loopvet/blob/main/LICENSE">AGPL-3.0</a>.<br>Creado para y usado por <a href="https://peoplehelpingpets.org">People Helping Pets</a>, Chicago.</div>
+  <div><a href="https://github.com/goedi-mach/loopvet">Código fuente</a><br><a href="https://github.com/goedi-mach/loopvet/blob/main/SECURITY.md">Reportar un problema de seguridad</a></div>
+</div></footer>
+<script>
+  const b = document.querySelector('.menu-toggle'), n = document.getElementById('nav');
+  b.addEventListener('click', () => { const o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+</script>
+</body>
+</html>

@@ -19,7 +19,7 @@ const TITLES: Record<Active, string> = {
 export default function ClinicNav({ active }: { active?: Active }) {
   const navigate = useNavigate()
   const { settings } = useSettings()
-  const email = localStorage.getItem('php_email')
+  const email = localStorage.getItem('loopvet_email')
   const isStaff = ['staff', 'admin'].includes(getRole() || '')
   const title = active ? TITLES[active] : 'Client Profile'
 

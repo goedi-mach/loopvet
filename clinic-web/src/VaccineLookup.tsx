@@ -107,7 +107,7 @@ export default function VaccineLookup() {
 
   function exportCsv() {
     if (!rows?.length) return
-    downloadCsv(`php-lookup-${tab}-${todayStr()}.csv`, [
+    downloadCsv(`loopvet-lookup-${tab}-${todayStr()}.csv`, [
       ['Date', 'Pet', 'Species', 'Owner', 'Vaccine', 'Lot #', 'Administered By'],
       ...rows.map((r) => [r.date, r.pet, r.species, r.owner, r.vaccine, r.lot, r.by]),
     ])

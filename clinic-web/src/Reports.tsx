@@ -186,7 +186,7 @@ export default function Reports() {
 
   function exportEvents() {
     if (!result?.perDate.length) return
-    downloadCsv(`php-report-${dateFrom}-to-${dateTo}.csv`, [
+    downloadCsv(`loopvet-report-${dateFrom}-to-${dateTo}.csv`, [
       ['Date', 'Location', 'Vaccines', 'Pets', 'Clients'],
       ...result.perDate.map((r) => [r.date, r.location, r.vaccines, r.pets, r.clients]),
     ])

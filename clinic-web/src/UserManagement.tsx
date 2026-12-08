@@ -28,7 +28,7 @@ async function adminApi(method: 'GET' | 'POST', opts: { query?: string; body?: u
     method,
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${localStorage.getItem('php_token')}`,
+      Authorization: `Bearer ${localStorage.getItem('loopvet_token')}`,
     },
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   })
@@ -44,12 +44,12 @@ async function adminApi(method: 'GET' | 'POST', opts: { query?: string; body?: u
 function whoAmI() {
   let id = ''
   try {
-    const token = localStorage.getItem('php_token') || ''
+    const token = localStorage.getItem('loopvet_token') || ''
     id = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''
   } catch {
     /* no token */
   }
-  return { id, email: (localStorage.getItem('php_email') || '').toLowerCase() }
+  return { id, email: (localStorage.getItem('loopvet_email') || '').toLowerCase() }
 }
 
 const fmtJoined = (iso?: string) =>

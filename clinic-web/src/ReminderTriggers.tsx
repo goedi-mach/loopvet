@@ -304,7 +304,7 @@ export default function ReminderTriggers() {
               <div className="rm-two">
                 <div className="rm-field">
                   <label>Trigger Name *</label>
-                  <input value={form.name} onChange={e => setF('name', e.target.value)} placeholder="e.g. Tree House S/N Program" />
+                  <input value={form.name} onChange={e => setF('name', e.target.value)} placeholder="e.g. Low-cost spay/neuter program" />
                 </div>
                 <div className="rm-field">
                   <label>Send After *</label>
@@ -335,7 +335,7 @@ export default function ReminderTriggers() {
                 </label>
                 {form.zipOn && (
                   <div className="rm-field" style={{ marginLeft: '1.5rem' }}>
-                    <input value={form.zips} onChange={e => setF('zips', e.target.value)} placeholder="60651, 60639" />
+                    <input value={form.zips} onChange={e => setF('zips', e.target.value)} placeholder="12345, 12346" />
                     <div className="rm-small">Comma-separated 5-digit ZIP codes</div>
                   </div>
                 )}
@@ -347,11 +347,11 @@ export default function ReminderTriggers() {
               <div className="rm-two">
                 <div className="rm-field">
                   <label>English Template ID *</label>
-                  <input className="rm-mono" value={form.tplEn} onChange={e => setF('tplEn', e.target.value)} placeholder="e.g. tree_house_snip_en" />
+                  <input className="rm-mono" value={form.tplEn} onChange={e => setF('tplEn', e.target.value)} placeholder="e.g. spay_neuter_en" />
                 </div>
                 <div className="rm-field">
                   <label>Spanish Template ID *</label>
-                  <input className="rm-mono" value={form.tplEs} onChange={e => setF('tplEs', e.target.value)} placeholder="e.g. tree_house_snip_es" />
+                  <input className="rm-mono" value={form.tplEs} onChange={e => setF('tplEs', e.target.value)} placeholder="e.g. spay_neuter_es" />
                 </div>
               </div>
 
