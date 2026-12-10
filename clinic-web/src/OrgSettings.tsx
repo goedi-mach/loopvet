@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import ClinicNav from './components/ClinicNav'
 import SignatureDialog from './components/SignatureDialog'
 import VaccineTypesSettings from './VaccineTypesSettings'
+import HeroArt from './components/HeroArt'
 import ZipDataSettings from './ZipDataSettings'
 import { request, sbPatch, sbPost } from './lib/api'
 import { DEFAULT_SETTINGS, logoSrc, useSettings, type OrgSettings } from './lib/settings'
@@ -13,6 +14,7 @@ import './Intake.css'
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const HEX = /^#[0-9a-fA-F]{6}$/
 const MAX_LOGO_BYTES = 1024 * 1024 // 1 MB
+const MAX_HERO_BYTES = 3 * 1024 * 1024 // 3 MB: the home page picture may be a photo
 const MAX_PDF_BYTES = 5 * 1024 * 1024 // 5 MB
 // The two waiver languages, edited one at a time on the Communication tab
 const WAIVER_LANGS = [
@@ -47,29 +49,31 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
   }
 
   // Each upload gets a new file name, so old links (emails already sent) keep working
-  async function uploadLogo(file: File) {
+  async function uploadImage(field: 'logo_url' | 'hero_image_url', file: File) {
+    const what = field === 'logo_url' ? 'logo' : 'home page picture'
+    const maxBytes = field === 'logo_url' ? MAX_LOGO_BYTES : MAX_HERO_BYTES
     if (!file.type.startsWith('image/')) {
-      setMsg({ type: 'error', text: 'The logo must be an image (PNG, JPG, SVG or WebP).' })
+      setMsg({ type: 'error', text: `The ${what} must be an image (PNG, JPG, SVG or WebP).` })
       return
     }
-    if (file.size > MAX_LOGO_BYTES) {
-      setMsg({ type: 'error', text: 'The logo must be smaller than 1 MB.' })
+    if (file.size > maxBytes) {
+      setMsg({ type: 'error', text: `The ${what} must be smaller than ${maxBytes / 1024 / 1024} MB.` })
       return
     }
     setUploading(true)
     setMsg(null)
     try {
       const ext = (file.name.split('.').pop() || 'png').toLowerCase()
-      const name = `logo-${Date.now()}.${ext}`
+      const name = `${field === 'logo_url' ? 'logo' : 'home'}-${Date.now()}.${ext}`
       await request(`/storage/v1/object/branding/${name}`, {
         method: 'POST',
         headers: { 'Content-Type': file.type },
         body: file,
       })
-      set('logo_url', `${SUPABASE_URL}/storage/v1/object/public/branding/${name}`)
-      setMsg({ type: 'success', text: 'Logo uploaded. Click Save Settings to start using it.' })
+      set(field, `${SUPABASE_URL}/storage/v1/object/public/branding/${name}`)
+      setMsg({ type: 'success', text: `${what[0].toUpperCase()}${what.slice(1)} uploaded. Click Save Settings to start using it.` })
     } catch (err) {
-      setMsg({ type: 'error', text: 'Logo upload failed: ' + errText(err) })
+      setMsg({ type: 'error', text: `Upload of the ${what} failed: ` + errText(err) })
     } finally {
       setUploading(false)
     }
@@ -134,6 +138,7 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
         website_url: blankToNull(form.website_url),
         contact_email: blankToNull(form.contact_email),
         logo_url: blankToNull(form.logo_url),
+        hero_image_url: blankToNull(form.hero_image_url),
         primary_color: form.primary_color.toLowerCase(),
         accent_color: form.accent_color.toLowerCase(),
         default_language: form.default_language,
@@ -202,13 +207,37 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
                 type="file"
                 accept="image/png,image/jpeg,image/svg+xml,image/webp"
                 disabled={uploading}
-                onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0])}
+                onChange={(e) => e.target.files?.[0] && uploadImage('logo_url', e.target.files[0])}
               />
               {form.logo_url && (
                 <button type="button" className="btn-outline" style={{ marginTop: '0.5rem' }} onClick={() => set('logo_url', null)}>
                   Use the built-in logo
                 </button>
               )}
+            </div>
+            <div className="sh-field">
+              <label>Home page picture</label>
+              {form.hero_image_url ? (
+                <img src={form.hero_image_url} alt="Current home page picture" style={{ maxHeight: 120, maxWidth: 240, margin: '0.25rem 0 0.5rem', objectFit: 'contain' }} />
+              ) : (
+                <div style={{ width: 120, margin: '0.25rem 0 0.5rem' }} aria-label="Built-in paw drawing">
+                  <HeroArt />
+                </div>
+              )}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                disabled={uploading}
+                onChange={(e) => e.target.files?.[0] && uploadImage('hero_image_url', e.target.files[0])}
+              />
+              {form.hero_image_url && (
+                <button type="button" className="btn-outline" style={{ marginTop: '0.5rem' }} onClick={() => set('hero_image_url', null)}>
+                  Use the built-in paw drawing
+                </button>
+              )}
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '0.4rem' }}>
+                Shown large on the public home page, next to the welcome text. A square-ish picture works best, up to 3 MB.
+              </p>
             </div>
           </div>
           <div className="sh-row">
