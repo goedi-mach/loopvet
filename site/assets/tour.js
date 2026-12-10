@@ -25,7 +25,9 @@
   // Fit each fixed-size frame inside the stage
   function fit() {
     const w = stage.clientWidth;
-    const h = stage.clientHeight - (window.innerWidth > 900 ? 28 : 0);
+    // Leave room for the note at the bottom of the stage (desktop only)
+    const note = parseFloat(getComputedStyle(stage).getPropertyValue('--note-h')) || 0;
+    const h = stage.clientHeight - note - 8;
     screens.forEach((s) => {
       const fw = s.offsetWidth;
       const fh = s.offsetHeight;

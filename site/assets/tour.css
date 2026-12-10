@@ -48,7 +48,10 @@
   transition: opacity 0.45s ease, visibility 0s linear 0.45s;
 }
 .screen.is-active { opacity: 1; visibility: visible; transition: opacity 0.45s ease, visibility 0s; }
-.stage-note { position: absolute; bottom: -4px; left: 0; right: 0; text-align: center; font-size: 0.8rem; color: var(--muted); }
+/* The note sits in a strip at the bottom of the stage; screens are centered in the space above it */
+.stage { --note-h: 44px; }
+.screen { top: calc(50% - var(--note-h) / 2); }
+.stage-note { position: absolute; bottom: 0; left: 0; right: 0; margin: 0; line-height: 1.35; text-align: center; font-size: 0.8rem; color: var(--muted); }
 
 /* ── Device frames (fixed "virtual" size, scaled by tour.js) ───────── */
 .frame-browser { width: 840px; height: 560px; border-radius: 14px; background: #fff; box-shadow: 0 24px 60px rgba(26, 26, 46, 0.18), 0 0 0 1px rgba(26, 26, 46, 0.08); overflow: hidden; display: flex; flex-direction: column; }
@@ -255,6 +258,7 @@
   .step { min-height: 58vh; justify-content: flex-start; padding-top: 2vh; }
   .step-dot { top: calc(2vh + 2px); margin-top: 0; }
   .stage-note { display: none; }
+  .stage { --note-h: 0px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
