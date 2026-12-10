@@ -36,7 +36,7 @@ export default function Landing() {
   const lang: Lang = picked ?? settings.default_language
   const setLang = setPicked
   const c = copy[lang]
-  // A simple, generic home page: only the name, logo, city and website come from
+  // A simple, generic home page: only the name, logo, picture, city and website come from
   // Settings. Organizations that want more can customize this page.
   const city = cityName(settings)
   const eyebrow = city ? `${c.eyebrow} · ${city}` : c.eyebrow
@@ -109,7 +109,8 @@ export default function Landing() {
             </div>
           </div>
           <div className="hero-img">
-            <HeroArt />
+            {/* An uploaded picture (Settings → Branding), or the built-in paw drawing */}
+            {settings.hero_image_url ? <img src={settings.hero_image_url} alt="" /> : <HeroArt />}
           </div>
         </div>
       </section>

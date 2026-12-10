@@ -15,6 +15,7 @@ export interface OrgSettings {
   website_url: string | null
   contact_email: string | null
   logo_url: string | null
+  hero_image_url: string | null // picture on the public home page; empty = built-in paw drawing
   primary_color: string
   accent_color: string
   default_language: 'en' | 'es'
@@ -38,6 +39,7 @@ export const DEFAULT_SETTINGS: OrgSettings = {
   website_url: null,
   contact_email: null,
   logo_url: null,
+  hero_image_url: null,
   primary_color: '#1a3a8f',
   accent_color: '#f28b82',
   default_language: 'en',
