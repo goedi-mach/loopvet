@@ -326,7 +326,7 @@ export default function Records() {
       <div className="records-main">
         <div className="records-head">
           <div className="page-title">📋 Clinic Records</div>
-          <a className="reminder-link" href="/tools/reminders.html">🔔 Reminder Manager</a>
+          <a className="reminder-link" href="/tools/reminders">🔔 Reminder Manager</a>
         </div>
 
         <div className="controls">
