@@ -20,13 +20,6 @@ export default function DeferVaccines({ pet, refreshKey = 0, onSaved }: Props) {
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
 
-  // Start fresh whenever a different pet is selected
-  useEffect(() => {
-    setPicked([])
-    setNote('')
-    setMsg(null)
-  }, [pet.id])
-
   // Which vaccines already have an open flag (so they can't be flagged twice)
   useEffect(() => {
     let cancelled = false

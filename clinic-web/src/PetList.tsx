@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
+import { useLoad } from './hooks/useLoad'
 import { sbDelete, sbGet, sbPatch, sbPost } from './lib/api'
 import { emptyPet, formToPayload, petToForm, type PetFormValues } from './lib/petForm'
 import PetForm from './PetForm'
@@ -15,8 +16,6 @@ interface Props {
 }
 
 export default function PetList({ clientId, allowDelete, renderSelected }: Props) {
-  const [pets, setPets] = useState<Pet[] | null>(null)
-  const [loadError, setLoadError] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editValues, setEditValues] = useState<PetFormValues>(emptyPet)
   const [showAdd, setShowAdd] = useState(false)
@@ -29,20 +28,10 @@ export default function PetList({ clientId, allowDelete, renderSelected }: Props
   const [reasonNote, setReasonNote] = useState('')
   const [archiveMsg, setArchiveMsg] = useState('')
 
-  async function load() {
-    try {
-      const rows: Pet[] = await sbGet(`pets?client_id=eq.${clientId}&order=name.asc`)
-      setPets(rows)
-      setLoadError('')
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Could not load pets')
-    }
-  }
-
-  useEffect(() => {
-    load()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clientId])
+  const { data: pets, error: loadError, reload: load } = useLoad(
+    useCallback(() => sbGet<Pet[]>(`pets?client_id=eq.${clientId}&order=name.asc`), [clientId]),
+    'Could not load pets'
+  )
 
   function startEdit(p: Pet) {
     setEditingId(p.id)

@@ -1,9 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext } from 'react'
 import { DEFAULT_WAIVER_EN, DEFAULT_WAIVER_ES } from './waiver'
 
 // Organization settings: name, branding and defaults, stored in the org_settings table
 // (one row). Every page reads them through useSettings(), so nothing about a specific
-// clinic has to be written into the code.
+// clinic has to be written into the code. components/SettingsProvider.tsx loads them.
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -65,7 +65,7 @@ async function fetchSettings(): Promise<OrgSettings> {
 }
 
 // Last settings seen on this device, so the right name and colors show instantly
-function cachedSettings(): OrgSettings {
+export function cachedSettings(): OrgSettings {
   try {
     const raw = localStorage.getItem(CACHE_KEY)
     return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS
@@ -81,7 +81,7 @@ function cachedSettings(): OrgSettings {
 const PRIMARY_VARS = ['--brand-primary', '--brand-primary-dark', '--brand-primary-mid', '--brand-primary-light']
 const ACCENT_VARS = ['--brand-accent', '--brand-accent-dark', '--brand-accent-light']
 
-function applyTheme(s: OrgSettings) {
+export function applyTheme(s: OrgSettings) {
   const root = document.documentElement.style
   const p = s.primary_color
   if (p.toLowerCase() === DEFAULT_SETTINGS.primary_color) {
@@ -106,50 +106,29 @@ function applyTheme(s: OrgSettings) {
 let current: OrgSettings = cachedSettings()
 export const currentSettings = () => current
 
+// Loads the settings, and keeps them for currentSettings() and for this device's next visit
+export async function refreshSettings(): Promise<OrgSettings> {
+  const s = await fetchSettings()
+  current = s
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(s))
+  } catch {
+    /* storage full or blocked: not a problem */
+  }
+  return s
+}
+
 interface SettingsContextValue {
   settings: OrgSettings
   loaded: boolean
   reload: () => Promise<void>
 }
 
-const SettingsContext = createContext<SettingsContextValue>({
+export const SettingsContext = createContext<SettingsContextValue>({
   settings: DEFAULT_SETTINGS,
   loaded: false,
   reload: async () => {},
 })
-
-export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<OrgSettings>(cachedSettings)
-  const [loaded, setLoaded] = useState(false)
-
-  const reload = useCallback(async () => {
-    try {
-      const s = await fetchSettings()
-      current = s
-      setSettings(s)
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(s))
-      } catch {
-        /* storage full or blocked: not a problem */
-      }
-    } catch (err) {
-      console.warn('Could not load organization settings:', err)
-    } finally {
-      setLoaded(true)
-    }
-  }, [])
-
-  useEffect(() => {
-    reload()
-  }, [reload])
-
-  useEffect(() => {
-    applyTheme(settings)
-    document.title = `${settings.org_name} - LoopVet`
-  }, [settings])
-
-  return <SettingsContext.Provider value={{ settings, loaded, reload }}>{children}</SettingsContext.Provider>
-}
 
 export const useSettings = () => useContext(SettingsContext)
 

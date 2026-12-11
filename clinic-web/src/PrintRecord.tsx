@@ -38,6 +38,8 @@ export default function PrintRecord() {
   const [params] = useSearchParams()
   const lang = params.get('lang') === 'es' ? 'es' : 'en'
   const t = TEXT[lang]
+  // Printed date: worked out once when the page opens (useState), not on every redraw
+  const [today] = useState(() => new Date().toLocaleDateString(t.locale, { month: 'long', day: 'numeric', year: 'numeric' }))
   const { settings } = useSettings()
   const contact = contactText(settings)
   const footer = contact ? `${t.thanks} ${t.questions} ${contact}` : t.thanks
@@ -78,7 +80,6 @@ export default function PrintRecord() {
     const [y, m, d] = iso.split('-').map(Number)
     return new Date(y, m - 1, d).toLocaleDateString(t.locale, { month: 'long', day: 'numeric', year: 'numeric' })
   }
-  const today = new Date().toLocaleDateString(t.locale, { month: 'long', day: 'numeric', year: 'numeric' })
 
   const isSuperseded = (v: Vaccination) =>
     vax.some((o) => o.id !== v.id && base(o.vaccine_name) === base(v.vaccine_name) && (o.date_given || '') > (v.date_given || ''))

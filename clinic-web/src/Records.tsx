@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ClinicNav from './components/ClinicNav'
+import { useLoad } from './hooks/useLoad'
 import { sbGet } from './lib/api'
 import { dayNumber, fmtNumeric, fmtShort, todayNumber } from './lib/dates'
 import type { Pet, Vaccination } from './types'
@@ -193,6 +194,10 @@ function downloadCsv(filename: string, rows: unknown[][]) {
 }
 
 // ── Page ────────────────────────────────────────────────────────
+// Search: does any of these values contain q? (An empty search matches everything.)
+const matches = (q: string, ...vals: (string | null | undefined)[]) =>
+  !q || vals.some((v) => (v || '').toLowerCase().includes(q))
+
 export default function Records() {
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('clients')
@@ -200,88 +205,72 @@ export default function Records() {
   const [appliedDate, setAppliedDate] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
   const [search, setSearch] = useState('')
-  const [clients, setClients] = useState<ClientRow[] | null>(null)
-  const [vaxRows, setVaxRows] = useState<VaxRow[] | null>(null)
-  const [dueRows, setDueRows] = useState<DueRow[] | null>(null)
-  const [errors, setErrors] = useState<Errors>({})
-  const [truncated, setTruncated] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    setClients(null)
-    setVaxRows(null)
-    setDueRows(null)
-    setErrors({})
-    setTruncated(false)
-    const byDate = appliedDate ? `&event_date=eq.${appliedDate}` : ''
-    const petsByDate = appliedDate ? `&clients.event_date=eq.${appliedDate}` : ''
-
-    Promise.allSettled([
-      sbGet<ClientRow[]>(`clients?select=${CLIENT_COLS}&order=name.asc&limit=${LIMIT}${byDate}`),
-      sbGet<PetJoined[]>(`pets?select=*,clients!inner(name,event_date),vaccinations(*)&order=name.asc&limit=${LIMIT}${petsByDate}`),
-      sbGet<Omit<DueRow, 'key'>[]>(`pet_next_due?order=soonest_due.asc.nullslast&limit=${LIMIT}`),
-    ]).then(([c, p, d]) => {
-      if (cancelled) return
-      const errs: Errors = {}
+  // All three lists load together. One failing list doesn't blank the others: its error shows on its tab.
+  const { data } = useLoad(
+    useCallback(async () => {
+      const byDate = appliedDate ? `&event_date=eq.${appliedDate}` : ''
+      const petsByDate = appliedDate ? `&clients.event_date=eq.${appliedDate}` : ''
+      const [c, p, d] = await Promise.allSettled([
+        sbGet<ClientRow[]>(`clients?select=${CLIENT_COLS}&order=name.asc&limit=${LIMIT}${byDate}`),
+        sbGet<PetJoined[]>(`pets?select=*,clients!inner(name,event_date),vaccinations(*)&order=name.asc&limit=${LIMIT}${petsByDate}`),
+        sbGet<Omit<DueRow, 'key'>[]>(`pet_next_due?order=soonest_due.asc.nullslast&limit=${LIMIT}`),
+      ])
+      const errors: Errors = {}
       const msg = (r: PromiseRejectedResult) => (r.reason instanceof Error ? r.reason.message : 'Could not load')
-      let hitLimit = false
+      let truncated = false
 
+      let clients: ClientRow[] = []
       if (c.status === 'fulfilled') {
-        setClients(c.value)
-        if (c.value.length >= LIMIT) hitLimit = true
+        clients = c.value
+        if (c.value.length >= LIMIT) truncated = true
       } else {
-        setClients([])
-        errs.clients = msg(c)
+        errors.clients = msg(c)
       }
 
+      const vaxRows: VaxRow[] = []
       if (p.status === 'fulfilled') {
-        if (p.value.length >= LIMIT) hitLimit = true
-        const flat: VaxRow[] = []
+        if (p.value.length >= LIMIT) truncated = true
         for (const pet of p.value) {
           const list = [...pet.vaccinations].sort((a, b) => (b.date_given || '').localeCompare(a.date_given || ''))
           const owner = pet.clients?.name || '—'
-          if (!list.length) flat.push({ key: pet.id, pet, vax: null, owner })
-          for (const v of list) flat.push({ key: v.id, pet, vax: v, owner })
+          if (!list.length) vaxRows.push({ key: pet.id, pet, vax: null, owner })
+          for (const v of list) vaxRows.push({ key: v.id, pet, vax: v, owner })
         }
-        setVaxRows(flat)
       } else {
-        setVaxRows([])
-        errs.vax = msg(p)
+        errors.vax = msg(p)
       }
 
+      let dueRows: DueRow[] = []
       if (d.status === 'fulfilled') {
-        if (d.value.length >= LIMIT) hitLimit = true
-        setDueRows(d.value.map((r, i) => ({ ...r, key: String(i) })))
+        if (d.value.length >= LIMIT) truncated = true
+        dueRows = d.value.map((r, i) => ({ ...r, key: String(i) }))
       } else {
-        setDueRows([])
-        errs.due = msg(d)
+        errors.due = msg(d)
       }
 
-      setErrors(errs)
-      setTruncated(hitLimit)
-    })
-
-    return () => {
-      cancelled = true
-    }
-  }, [appliedDate, reloadKey])
+      return { clients, vaxRows, dueRows, errors, truncated }
+    }, [appliedDate]),
+    'Could not load',
+    reloadKey
+  )
+  const clients = data?.clients ?? null
+  const vaxRows = data?.vaxRows ?? null
+  const dueRows = data?.dueRows ?? null
+  const errors: Errors = data?.errors ?? {}
+  const truncated = data?.truncated ?? false
 
   const q = search.trim().toLowerCase()
-  const has = (...vals: (string | null | undefined)[]) => vals.some((v) => (v || '').toLowerCase().includes(q))
 
   const shownClients = useMemo(
-    () => (clients || []).filter((c) => !q || has(c.name, c.phone, c.email)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () => (clients || []).filter((c) => matches(q, c.name, c.phone, c.email)),
     [clients, q]
   )
   const shownVax = useMemo(
-    () => (vaxRows || []).filter((r) => !q || has(r.pet.name, r.owner, r.pet.breed, r.pet.species)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () => (vaxRows || []).filter((r) => matches(q, r.pet.name, r.owner, r.pet.breed, r.pet.species)),
     [vaxRows, q]
   )
   const shownDue = useMemo(
-    () => (dueRows || []).filter((r) => !q || has(r.pet_name, r.owner_name, r.owner_phone, r.breed, r.species)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () => (dueRows || []).filter((r) => matches(q, r.pet_name, r.owner_name, r.owner_phone, r.breed, r.species)),
     [dueRows, q]
   )
 

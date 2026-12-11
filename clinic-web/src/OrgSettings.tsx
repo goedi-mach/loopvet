@@ -5,7 +5,8 @@ import SignatureDialog from './components/SignatureDialog'
 import VaccineTypesSettings from './VaccineTypesSettings'
 import HeroArt from './components/HeroArt'
 import ZipDataSettings from './ZipDataSettings'
-import { request, sbPatch, sbPost } from './lib/api'
+import { useLoad } from './hooks/useLoad'
+import { errText, request, sbPatch, sbPost } from './lib/api'
 import { DEFAULT_SETTINGS, logoSrc, useSettings, type OrgSettings } from './lib/settings'
 import { loadVets, signatureUrlPath, type Vet } from './lib/vets'
 import { DEFAULT_WAIVER_EN, DEFAULT_WAIVER_ES } from './lib/waiver'
@@ -29,7 +30,6 @@ interface Msg {
   text: string
 }
 
-const errText = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong')
 const blankToNull = (v: string | null) => (v && v.trim() ? v.trim() : null)
 
 // Every time zone this browser knows, e.g. 'America/Chicago'
@@ -545,25 +545,12 @@ function VetRow({ vet, onChanged, setMsg }: { vet: Vet; onChanged: () => Promise
 }
 
 function VetsSection() {
-  const [vets, setVets] = useState<Vet[] | null>(null)
-  const [loadError, setLoadError] = useState('')
   const [msg, setMsg] = useState<Msg | null>(null)
   const [adding, setAdding] = useState(false)
   const [newName, setNewName] = useState('')
   const [newLicense, setNewLicense] = useState('')
 
-  const refresh = useCallback(async () => {
-    try {
-      setVets(await loadVets(true))
-      setLoadError('')
-    } catch (err) {
-      setLoadError(errText(err))
-    }
-  }, [])
-
-  useEffect(() => {
-    refresh()
-  }, [refresh])
+  const { data: vets, error: loadError, reload: refresh } = useLoad(useCallback(() => loadVets(true), []))
 
   async function addVet(e: FormEvent) {
     e.preventDefault()

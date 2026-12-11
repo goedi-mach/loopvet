@@ -52,15 +52,6 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
   const [edit, setEdit] = useState({ lot: '', tag: '', date: '', next: '' })
   const [editMsg, setEditMsg] = useState('')
 
-  // New pet: clear everything
-  useEffect(() => {
-    setRecords(null)
-    setDeferrals([])
-    setDue(null)
-    setEditing(null)
-    setError('')
-  }, [pet.id])
-
   // Load (and reload after a log, edit, or delete)
   useEffect(() => {
     let cancelled = false

@@ -3,6 +3,10 @@ import { clearSession } from './auth'
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 
+// The message to show for a failed request
+export const errText = (err: unknown, fallback = 'Something went wrong') =>
+  err instanceof Error ? err.message : fallback
+
 export function authHeaders(): Record<string, string> {
   const token = localStorage.getItem('loopvet_token')
   return {

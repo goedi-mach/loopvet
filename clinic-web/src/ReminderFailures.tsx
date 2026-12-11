@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useLoad } from './hooks/useLoad';
 import { sbGet } from './lib/api';
 
 type Failure = {
@@ -24,41 +25,25 @@ function fmtDateTime(iso?: string | null) {
 }
 
 export default function ReminderFailures() {
-  const [fails, setFails] = useState<Failure[] | null>(null);
-  const [events, setEvents] = useState<EmailEvent[] | null>(null);
-  const [failErr, setFailErr] = useState('');
-  const [evErr, setEvErr] = useState('');
-
-  async function loadFails() {
-    setFails(null);
-    setFailErr('');
-    try {
-      setFails(await sbGet<Failure[]>('email_send_failures?select=*,clients(name)&order=created_at.desc,id.desc&limit=200'));
-    } catch (e: any) {
-      setFailErr(e.message || 'Could not load');
-      setFails([]);
-    }
-  }
-
-  async function loadEvents() {
-    setEvents(null);
-    setEvErr('');
-    try {
-      setEvents(
-        await sbGet<EmailEvent[]>(
+  const failsLoad = useLoad(
+    useCallback(() => sbGet<Failure[]>('email_send_failures?select=*,clients(name)&order=created_at.desc,id.desc&limit=200'), []),
+    'Could not load'
+  );
+  const eventsLoad = useLoad(
+    useCallback(
+      () =>
+        sbGet<EmailEvent[]>(
           'email_events?select=*,clients(name)&event_type=in.(bounced,complained,delivery_delayed)&order=created_at.desc,id.desc&limit=200'
-        )
-      );
-    } catch (e: any) {
-      setEvErr(e.message || 'Could not load');
-      setEvents([]);
-    }
-  }
-
-  useEffect(() => {
-    loadFails();
-    loadEvents();
-  }, []);
+        ),
+      []
+    ),
+    'Could not load'
+  );
+  // An error shows an empty table under the message
+  const { error: failErr, reload: loadFails } = failsLoad;
+  const fails = failsLoad.data ?? (failErr ? [] : null);
+  const { error: evErr, reload: loadEvents } = eventsLoad;
+  const events = eventsLoad.data ?? (evErr ? [] : null);
 
   const badge: Record<string, string> = { bounced: 'bounced', complained: 'complained', delivery_delayed: 'delayed' };
 

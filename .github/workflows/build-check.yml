@@ -17,6 +17,7 @@ jobs:
           cache: npm
           cache-dependency-path: clinic-web/package-lock.json
       - run: npm ci
+      - run: npm run lint
       - run: npm test
       - run: npm run build
       # Email functions (api/) have their own tests, run from the repo root

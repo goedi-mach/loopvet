@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ClientDetail from './ClientDetail'
 import ClinicNav from './components/ClinicNav'
+import { useLoad } from './hooks/useLoad'
 import { sbGet } from './lib/api'
 import { getRole } from './lib/auth'
 import VaccineHistory from './VaccineHistory'
@@ -16,18 +17,17 @@ const COLUMNS =
 export default function ClientProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [client, setClient] = useState<Client | null>(null)
-  const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const isAdmin = getRole() === 'admin'
 
-  useEffect(() => {
-    setClient(null)
-    setError('')
-    sbGet<Client[]>(`clients?id=eq.${id}&select=${COLUMNS}`)
-      .then((rows) => (rows.length ? setClient(rows[0]) : setError('Client not found')))
-      .catch((err) => setError(err instanceof Error ? err.message : 'Could not load client'))
-  }, [id])
+  const { data: client, error, setData: setClient } = useLoad(
+    useCallback(async () => {
+      const rows = await sbGet<Client[]>(`clients?id=eq.${id}&select=${COLUMNS}`)
+      if (!rows.length) throw new Error('Client not found')
+      return rows[0]
+    }, [id]),
+    'Could not load client'
+  )
 
   async function copyId() {
     if (!client) return

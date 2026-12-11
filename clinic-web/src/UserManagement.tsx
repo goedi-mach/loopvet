@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import ClinicNav from './components/ClinicNav'
+import { useLoad } from './hooks/useLoad'
+import { errText } from './lib/api'
 import './Intake.css'
 
 type Role = 'volunteer' | 'staff' | 'admin'
@@ -55,11 +57,8 @@ function whoAmI() {
 const fmtJoined = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
 
-const errText = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong')
 
 export default function UserManagement() {
-  const [users, setUsers] = useState<AdminUser[] | null>(null)
-  const [loadError, setLoadError] = useState('')
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<Role>('volunteer')
   const [inviting, setInviting] = useState(false)
@@ -69,19 +68,7 @@ export default function UserManagement() {
 
   const me = whoAmI()
 
-  const load = useCallback(async () => {
-    try {
-      const data = await adminApi('GET', { query: '?action=list' })
-      setUsers(data.users || [])
-      setLoadError('')
-    } catch (err) {
-      setLoadError(errText(err))
-    }
-  }, [])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const { data: users, error: loadError, reload: load } = useLoad(useCallback(async (): Promise<AdminUser[]> => (await adminApi('GET', { query: '?action=list' })).users || [], []))
 
   // Messages fade after 5 seconds
   useEffect(() => {

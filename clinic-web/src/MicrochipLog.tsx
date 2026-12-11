@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { sbPatch } from './lib/api'
 import type { Pet } from './types'
 
@@ -14,14 +14,6 @@ export default function MicrochipLog({ pet, onChanged }: Props) {
   const [number, setNumber] = useState('')
   const [msg, setMsg] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
   const [saving, setSaving] = useState(false)
-
-  // Start fresh for each pet
-  useEffect(() => {
-    setEditing(false)
-    setImplanted(null)
-    setNumber('')
-    setMsg(null)
-  }, [pet.id])
 
   const locked = !!pet.microchip_number && !editing
 

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLoad } from './hooks/useLoad'
 import { sbGet } from './lib/api'
 import { getRole } from './lib/auth'
 
@@ -54,27 +55,6 @@ interface Props {
 export default function ChangeHistory({ petId, refreshKey = 0 }: Props) {
   const canView = ['staff', 'admin'].includes(getRole() || '')
   const [open, setOpen] = useState(false)
-  const [rows, setRows] = useState<HistoryRow[] | null>(null)
-  const [error, setError] = useState('')
-
-  // Load when opened, and reload after an edit or delete on this pet
-  useEffect(() => {
-    if (!open || !canView) return
-    let cancelled = false
-    setRows(null)
-    sbGet<HistoryRow[]>(`vaccination_history?pet_id=eq.${petId}&order=changed_at.desc&limit=100`)
-      .then((data) => {
-        if (cancelled) return
-        setRows(data)
-        setError('')
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Could not load change history')
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [open, petId, refreshKey, canView])
 
   if (!canView) return null
 
@@ -84,52 +64,67 @@ export default function ChangeHistory({ petId, refreshKey = 0 }: Props) {
         {open ? '▾' : '▸'} 🕘 Change history
       </button>
 
-      {open && (
-        <div style={{ marginTop: '0.75rem' }}>
-          {error && <div className="empty-state error">Error: {error}</div>}
-          {!rows && !error && <div className="empty-state">Loading…</div>}
-          {rows && rows.length === 0 && (
-            <div className="empty-state">No edits or deletions recorded for this pet.</div>
-          )}
-          {rows && rows.length > 0 && (
-            <div className="table-wrap">
-              <table className="vax-table">
-                <thead>
-                  <tr>
-                    <th>When</th>
-                    <th>Who</th>
-                    <th>What changed</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((h) => (
-                    <tr key={h.id}>
-                      <td>{when(h.changed_at)}</td>
-                      <td>{h.changed_by_email || 'System'}</td>
-                      <td>
-                        {h.action === 'DELETE' ? (
-                          <>
-                            <strong>Deleted</strong> {show(h.old_row.vaccine_name)} — lot {show(h.old_row.lot_number)},
-                            given {show(h.old_row.date_given)}
-                            {h.old_row.rabies_tag_number ? `, tag ${show(h.old_row.rabies_tag_number)}` : ''}
-                          </>
-                        ) : (
-                          <>
-                            <strong>Edited</strong> {show(h.old_row.vaccine_name)}
-                            {(h.changed_fields || []).map((f) => (
-                              <div key={f}>
-                                {FIELD_LABELS[f] || f}: {show(h.old_row[f])} → {show(h.new_row?.[f])}
-                              </div>
-                            ))}
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+      {open && <HistoryTable petId={petId} refreshKey={refreshKey} />}
+    </div>
+  )
+}
+
+// Only rendered while the history is open, so it loads when opened,
+// and again after an edit or delete on this pet (refreshKey)
+function HistoryTable({ petId, refreshKey }: { petId: string; refreshKey: number }) {
+  const { data: rows, error } = useLoad(
+    useCallback(
+      () => sbGet<HistoryRow[]>(`vaccination_history?pet_id=eq.${petId}&order=changed_at.desc&limit=100`),
+      [petId]
+    ),
+    'Could not load change history',
+    refreshKey
+  )
+
+  return (
+    <div style={{ marginTop: '0.75rem' }}>
+      {error && <div className="empty-state error">Error: {error}</div>}
+      {!rows && !error && <div className="empty-state">Loading…</div>}
+      {rows && rows.length === 0 && (
+        <div className="empty-state">No edits or deletions recorded for this pet.</div>
+      )}
+      {rows && rows.length > 0 && (
+        <div className="table-wrap">
+          <table className="vax-table">
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Who</th>
+                <th>What changed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((h) => (
+                <tr key={h.id}>
+                  <td>{when(h.changed_at)}</td>
+                  <td>{h.changed_by_email || 'System'}</td>
+                  <td>
+                    {h.action === 'DELETE' ? (
+                      <>
+                        <strong>Deleted</strong> {show(h.old_row.vaccine_name)} — lot {show(h.old_row.lot_number)},
+                        given {show(h.old_row.date_given)}
+                        {h.old_row.rabies_tag_number ? `, tag ${show(h.old_row.rabies_tag_number)}` : ''}
+                      </>
+                    ) : (
+                      <>
+                        <strong>Edited</strong> {show(h.old_row.vaccine_name)}
+                        {(h.changed_fields || []).map((f) => (
+                          <div key={f}>
+                            {FIELD_LABELS[f] || f}: {show(h.old_row[f])} → {show(h.new_row?.[f])}
+                          </div>
+                        ))}
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

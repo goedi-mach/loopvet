@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useLoad } from './hooks/useLoad';
 import { sbGet } from './lib/api';
 import { apiPost } from './reminderApi';
 
@@ -34,8 +35,7 @@ function fmt(d: string, long = false) {
 
 export default function ReminderPostClinic() {
   const [params] = useSearchParams();
-  const [events, setEvents] = useState<Ev[] | null>(null);
-  const [eventId, setEventId] = useState('');
+  const [pickedId, setPickedId] = useState(''); // chosen in the dropdown
   const [testClientId, setTestClientId] = useState('');
   const [previewed, setPreviewed] = useState<Previewed | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -46,20 +46,15 @@ export default function ReminderPostClinic() {
   const [sendLabel, setSendLabel] = useState('');
   const [msg, setMsg] = useState<Msg>(null);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const ev = await sbGet<Ev[]>('events?select=id,event_date,location,clinic_type,completed&order=event_date.desc,id.desc&limit=30');
-        setEvents(ev);
-        const match = ev.find(e => e.id === params.get('event'));
-        if (ev.length) setEventId((match ?? ev[0]).id);
-      } catch (e: any) {
-        setEvents([]);
-        setMsg({ type: 'error', text: 'Could not load clinics: ' + (e.message || e) });
-      }
-    })();
-  }, []);
+  const { data, error: loadErr } = useLoad(
+    useCallback(() => sbGet<Ev[]>('events?select=id,event_date,location,clinic_type,completed&order=event_date.desc,id.desc&limit=30'), [])
+  );
+  const events = data ?? (loadErr ? [] : null);
+  const shownMsg: Msg = msg ?? (loadErr ? { type: 'error', text: 'Could not load clinics: ' + loadErr } : null);
 
+  // Until one is picked: the clinic from the link (Staff Home's email button), else the newest
+  const fromLink = events?.find(e => e.id === params.get('event'));
+  const eventId = pickedId || (fromLink ?? events?.[0])?.id || '';
   const ev = events?.find(e => e.id === eventId) || null;
 
   function resetPreview() {
@@ -182,7 +177,7 @@ export default function ReminderPostClinic() {
             <select
               value={eventId}
               onChange={e => {
-                setEventId(e.target.value);
+                setPickedId(e.target.value);
                 resetPreview();
               }}
               disabled={sending}
@@ -221,7 +216,7 @@ export default function ReminderPostClinic() {
             {sending ? sendLabel : 'Send Post-Clinic Email'}
           </button>
         </div>
-        {msg && <div className={'rm-msg-inline ' + msg.type}>{msg.text}</div>}
+        {shownMsg && <div className={'rm-msg-inline ' + shownMsg.type}>{shownMsg.text}</div>}
       </div>
 
       {modalOpen && preview && v && (

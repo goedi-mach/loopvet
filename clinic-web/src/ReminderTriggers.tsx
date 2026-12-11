@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { sbGet, sbPost, sbPatch } from './lib/api';
+import { useCallback, useState } from 'react';
+import { useLoad } from './hooks/useLoad';
+import { errText, sbGet, sbPost, sbPatch } from './lib/api';
 
 type Conditions = { has_intact_pet?: boolean; has_microchip?: boolean; zip?: string[] };
 type Trigger = {
@@ -66,36 +67,30 @@ async function upsertTemplate(id: string, subject: string, body: string) {
 }
 
 export default function ReminderTriggers() {
-  const [rows, setRows] = useState<Trigger[] | null>(null);
-  const [err, setErr] = useState('');
+  const [toggleErr, setToggleErr] = useState('');
   const [editing, setEditing] = useState<Trigger | null>(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<Form>(EMPTY);
   const [modalMsg, setModalMsg] = useState<{ type: 'error' | 'info'; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
 
-  async function load() {
-    setErr('');
-    try {
-      setRows(await sbGet<Trigger[]>('triggers?select=*&order=event.asc,created_at.asc,id.asc'));
-    } catch (e: any) {
-      setErr(e.message || 'Could not load triggers');
-      setRows([]);
-    }
-  }
+  const { data, error: loadErr, reload: load, setData: setRows } = useLoad(
+    useCallback(() => sbGet<Trigger[]>('triggers?select=*&order=event.asc,created_at.asc,id.asc'), []),
+    'Could not load triggers'
+  );
+  const rows = data ?? (loadErr ? [] : null); // an error shows an empty list under the message
+  const err = toggleErr || loadErr;
 
-  useEffect(() => {
-    load();
-  }, []);
-
+  // Flip the switch on screen right away; put it back if saving fails
   async function toggle(t: Trigger, active: boolean) {
-    setErr('');
+    setToggleErr('');
     setRows(prev => prev && prev.map(r => (r.id === t.id ? { ...r, active } : r)));
     try {
+      // eslint-disable-next-line react/purity -- runs on click, not while drawing
       const out = await sbPatch<Trigger>(`triggers?id=eq.${enc(t.id)}`, { active, updated_at: new Date().toISOString() });
       if (!out || out.length === 0) throw new Error('The update was blocked, so the trigger was not changed.');
-    } catch (e: any) {
-      setErr('Could not change trigger: ' + (e.message || e));
+    } catch (e) {
+      setToggleErr('Could not change trigger: ' + errText(e));
       setRows(prev => prev && prev.map(r => (r.id === t.id ? { ...r, active: t.active } : r)));
     }
   }
@@ -230,6 +225,7 @@ export default function ReminderTriggers() {
       }
 
       setOpen(false);
+      setToggleErr('');
       await load();
     } catch (e: any) {
       fail(e.message || String(e));
