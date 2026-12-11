@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLoad } from './hooks/useLoad';
-import { sbGet } from './lib/api';
+import { errText, sbGet } from './lib/api';
 import { apiPost } from './reminderApi';
 
 type Ev = {
@@ -86,8 +86,8 @@ export default function ReminderPostClinic() {
       setVariant(0);
       setModalOpen(true);
       setMsg({ type: 'success', text: tid ? '✓ Test preview ready.' : '✓ Preview ready.' });
-    } catch (e: any) {
-      setMsg({ type: 'error', text: 'Error: ' + (e.message || e) });
+    } catch (e) {
+      setMsg({ type: 'error', text: 'Error: ' + errText(e, String(e)) });
     } finally {
       setLoadingPreview(false);
     }
@@ -148,10 +148,10 @@ export default function ReminderPostClinic() {
             ? ` WARNING: ${totalLogFail} emails went out but could not be logged. Do not re-run this clinic until that is fixed, or those people will be emailed twice.`
             : ''),
       });
-    } catch (e: any) {
+    } catch (e) {
       setMsg({
         type: 'error',
-        text: `Stopped after ${totalSent} sent: ${e.message || e}. Check the Failures tab before trying again.`,
+        text: `Stopped after ${totalSent} sent: ${errText(e, String(e))}. Check the Failures tab before trying again.`,
       });
     } finally {
       // Always force a fresh preview so nobody re-sends blindly.

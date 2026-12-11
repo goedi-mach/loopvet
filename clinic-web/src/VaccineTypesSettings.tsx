@@ -18,7 +18,6 @@ const SPECIES = [
   { value: 'cat', label: 'Cats' },
 ]
 const UNITS: Duration['unit'][] = ['weeks', 'months', 'years']
-const muted = { color: 'var(--text-muted)' }
 
 const firstWord = (label: string) => label.trim().split(/\s+/)[0].toLowerCase()
 
@@ -85,19 +84,19 @@ function DurationsDialog({
 
   return (
     <div className="sh-modal-overlay">
-      <div className="sh-modal" style={{ maxWidth: 600 }}>
+      <div className="sh-modal durations-modal">
         <div className="sh-modal-title">⏱ Durations for {vaccine || 'new vaccine'}</div>
         <div className="sh-modal-sub">
           The choices when logging this vaccine. The length sets the next due date; the name is saved with the vaccine (e.g. “{vaccine || 'DAPP'} 1 Year”).
         </div>
         {rows.map((r, i) => (
-          <div key={i} className="sh-waste-row" style={{ flexWrap: 'wrap' }}>
+          <div key={i} className="sh-waste-row durations-row">
             <input value={r.label} placeholder="Name, e.g. 1 Year" onChange={(e) => update(i, { label: e.target.value })} />
             <input
               type="number"
               min={1}
               value={Number.isNaN(r.amount) ? '' : r.amount}
-              style={{ maxWidth: 80 }}
+              className="durations-amount"
               onChange={(e) => update(i, { amount: parseInt(e.target.value, 10) })}
             />
             <select value={r.unit} onChange={(e) => update(i, { unit: e.target.value as Duration['unit'] })}>
@@ -118,7 +117,7 @@ function DurationsDialog({
         <button type="button" className="sh-add-row" onClick={() => setRows([...rows, { label: '', unit: 'years', amount: 1 }])}>
           + Add a duration
         </button>
-        {error && <div className="warning-bar" style={{ marginTop: '0.75rem' }}>{error}</div>}
+        {error && <div className="warning-bar durations-error">{error}</div>}
         <div className="sh-modal-actions">
           <button type="button" className="btn-outline" onClick={onCancel}>Cancel</button>
           <button type="button" className="btn-primary" onClick={done}>Done</button>
@@ -229,11 +228,11 @@ function VaccineRow({
     <tr style={vt.active ? undefined : { opacity: 0.6 }}>
       <td>
         <input value={label} onChange={(e) => setLabel(e.target.value)} />
-        <div style={{ ...muted, fontSize: '0.75rem' }}>key: {vt.key}</div>
+        <div className="settings-key">key: {vt.key}</div>
       </td>
-      <td style={{ whiteSpace: 'nowrap' }}>
+      <td className="nowrap">
         {SPECIES.map((s) => (
-          <label key={s.value} style={{ display: 'block' }}>
+          <label key={s.value} className="species-option">
             <input
               type="checkbox"
               checked={species.includes(s.value)}
@@ -262,9 +261,9 @@ function VaccineRow({
           />
         )}
       </td>
-      <td><input type="number" value={order} style={{ maxWidth: 70 }} onChange={(e) => setOrder(e.target.value)} /></td>
-      <td>{vt.active ? 'Active' : <span style={muted}>Inactive</span>}</td>
-      <td style={{ whiteSpace: 'nowrap' }}>
+      <td><input type="number" value={order} className="order-input" onChange={(e) => setOrder(e.target.value)} /></td>
+      <td>{vt.active ? 'Active' : <span className="text-muted">Inactive</span>}</td>
+      <td className="nowrap">
         {dirty && (
           <button type="button" className="btn-outline" disabled={busy} onClick={save}>Save</button>
         )}{' '}
@@ -324,7 +323,7 @@ export default function VaccineTypesSettings() {
       {msg && <div className={msg.type === 'error' ? 'warning-bar' : 'sh-success'}>{msg.text}</div>}
       <div className="card">
         <div className="card-body">
-          <p style={{ ...muted, fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+          <p className="settings-hint">
             The vaccines your clinic gives. Active vaccines appear when logging, in “Give at next clinic”, in lots and in
             waste. Each vaccine is checked in a pet&apos;s what&apos;s-due list for the species it&apos;s given to. Checking
             “Rabies” shows the rabies-certificate fields. Deactivate a vaccine instead of deleting it; its history stays.
@@ -347,7 +346,7 @@ export default function VaccineTypesSettings() {
             </div>
           )}
 
-          <form onSubmit={add} style={{ marginTop: '1rem' }}>
+          <form onSubmit={add} className="settings-add-form">
             <div className="sh-add-title">➕ Add a Vaccine</div>
             <div className="sh-row">
               <div className="sh-field">
@@ -358,7 +357,7 @@ export default function VaccineTypesSettings() {
                 <label>Given to</label>
                 <div>
                   {SPECIES.map((s) => (
-                    <label key={s.value} style={{ marginRight: '1rem' }}>
+                    <label key={s.value} className="species-choice">
                       <input
                         type="checkbox"
                         checked={draft.species.includes(s.value)}
@@ -378,7 +377,7 @@ export default function VaccineTypesSettings() {
                 </div>
               </div>
             </div>
-            <div style={{ marginBottom: '0.75rem' }}>
+            <div className="durations-summary">
               Durations: {summary(draftDurations)}{' '}
               <button type="button" className="btn-link" onClick={() => setEditingDraft(true)}>Edit</button>
             </div>

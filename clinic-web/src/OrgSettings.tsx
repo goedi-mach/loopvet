@@ -11,6 +11,7 @@ import { DEFAULT_SETTINGS, logoSrc, useSettings, type OrgSettings } from './lib/
 import { loadVets, signatureUrlPath, type Vet } from './lib/vets'
 import { DEFAULT_WAIVER_EN, DEFAULT_WAIVER_ES } from './lib/waiver'
 import './Intake.css'
+import './Settings.css'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const HEX = /^#[0-9a-fA-F]{6}$/
@@ -202,7 +203,7 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
           <div className="sh-row">
             <div className="sh-field">
               <label>Logo</label>
-              <img src={logoSrc(form)} alt="Current logo" style={{ maxHeight: 80, maxWidth: 240, margin: '0.25rem 0 0.5rem' }} />
+              <img src={logoSrc(form)} alt="Current logo" className="settings-image logo" />
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/svg+xml,image/webp"
@@ -210,7 +211,7 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
                 onChange={(e) => e.target.files?.[0] && uploadImage('logo_url', e.target.files[0])}
               />
               {form.logo_url && (
-                <button type="button" className="btn-outline" style={{ marginTop: '0.5rem' }} onClick={() => set('logo_url', null)}>
+                <button type="button" className="btn-outline settings-undo" onClick={() => set('logo_url', null)}>
                   Use the built-in logo
                 </button>
               )}
@@ -218,9 +219,9 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
             <div className="sh-field">
               <label>Home page picture</label>
               {form.hero_image_url ? (
-                <img src={form.hero_image_url} alt="Current home page picture" style={{ maxHeight: 120, maxWidth: 240, margin: '0.25rem 0 0.5rem', objectFit: 'contain' }} />
+                <img src={form.hero_image_url} alt="Current home page picture" className="settings-image hero" />
               ) : (
-                <div style={{ width: 120, margin: '0.25rem 0 0.5rem' }} aria-label="Built-in paw drawing">
+                <div className="settings-paw" aria-label="Built-in paw drawing">
                   <HeroArt />
                 </div>
               )}
@@ -231,11 +232,11 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
                 onChange={(e) => e.target.files?.[0] && uploadImage('hero_image_url', e.target.files[0])}
               />
               {form.hero_image_url && (
-                <button type="button" className="btn-outline" style={{ marginTop: '0.5rem' }} onClick={() => set('hero_image_url', null)}>
+                <button type="button" className="btn-outline settings-undo" onClick={() => set('hero_image_url', null)}>
                   Use the built-in paw drawing
                 </button>
               )}
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '0.4rem' }}>
+              <p className="settings-fineprint">
                 Shown large on the public home page, next to the welcome text. A square-ish picture works best, up to 3 MB.
               </p>
             </div>
@@ -280,13 +281,13 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
                 ))}
               </select>
               {form.timezone !== deviceTimeZone() && (
-                <button type="button" className="btn-link" style={{ marginTop: '0.35rem', textAlign: 'left' }} onClick={() => set('timezone', deviceTimeZone())}>
+                <button type="button" className="btn-link settings-linkbtn" onClick={() => set('timezone', deviceTimeZone())}>
                   Use this device&apos;s time zone ({deviceTimeZone().replace(/_/g, ' ')})
                 </button>
               )}
             </div>
           </div>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+          <p className="settings-note">
             The time zone where your clinics happen. It decides the date recorded when someone registers and when reminder emails go out.
           </p>
         </div>
@@ -299,20 +300,19 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
       <div className="sh-section">Waiver</div>
       <div className="card">
         <div className="card-body">
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+          <p className="settings-hint">
             The liability waiver people sign when they register. Leave a blank line between paragraphs.{' '}
             <code>{'{{org_name}}'}</code> is replaced with your organization&apos;s name. Changes apply to new signatures
             only: every signature keeps the exact wording it was signed under, and its waiver PDF prints that wording.
             Have your own legal advisor review the wording.
           </p>
           {/* One language at a time, full width */}
-          <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
+          <div className="settings-tabs">
             {WAIVER_LANGS.map((l) => (
               <button
                 key={l.field}
                 type="button"
-                className={waiverLang === l.field ? 'btn-primary' : 'btn-outline'}
-                style={{ padding: '0.35rem 1rem', fontSize: '0.85rem', marginTop: 0 }}
+                className={`${waiverLang === l.field ? 'btn-primary' : 'btn-outline'} settings-tab`}
                 onClick={() => setWaiverLang(l.field)}
               >
                 {l.label}
@@ -326,23 +326,12 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
                 rows={18}
                 value={form[l.field]}
                 onChange={(e) => set(l.field, e.target.value)}
-                style={{
-                  width: '100%',
-                  boxSizing: 'border-box',
-                  font: 'inherit',
-                  fontSize: '0.9rem',
-                  lineHeight: 1.5,
-                  padding: '0.6rem 0.75rem',
-                  border: '1.5px solid var(--border)',
-                  borderRadius: 8,
-                  resize: 'vertical',
-                }}
+                className="settings-waiver"
               />
               {form[l.field] !== l.fallback && (
                 <button
                   type="button"
-                  className="btn-link"
-                  style={{ marginTop: '0.35rem', textAlign: 'left' }}
+                  className="btn-link settings-linkbtn"
                   onClick={() => confirm(`Replace the ${l.label} wording with the default?`) && set(l.field, l.fallback)}
                 >
                   Restore the default {l.label} wording
@@ -375,7 +364,7 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
                   type="file"
                   accept="application/pdf"
                   disabled={uploading}
-                  style={{ marginTop: '0.35rem' }}
+                  className="settings-upload"
                   onChange={(e) => {
                     const f = e.target.files?.[0]
                     e.target.value = ''
@@ -391,7 +380,7 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
               <input value={form.microchip_register_url || ''} placeholder="https://registry.example.com/register?chip={chip}" onChange={(e) => set('microchip_register_url', e.target.value)} />
             </div>
           </div>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+          <p className="settings-note">
             The “From” address&apos;s domain must be verified in your email service (Resend). Emails use the name, logo,
             website and main color above. In the microchip link, <code>{'{chip}'}</code> is replaced with each pet&apos;s chip
             number; leave it empty to list the chip numbers without a link. Email templates can also use{' '}
@@ -402,7 +391,7 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
 
         </>
       )}
-      <button type="submit" className="btn-primary" style={{ marginTop: '1rem' }} disabled={saving || uploading}>
+      <button type="submit" className="btn-primary settings-save" disabled={saving || uploading}>
         {saving ? 'Saving…' : 'Save Settings'}
       </button>
     </form>
@@ -411,7 +400,6 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
 
 // ── Veterinarians ──────────────────────────────────────────────
 
-const muted = { color: 'var(--text-muted)' }
 
 function VetRow({ vet, onChanged, setMsg }: { vet: Vet; onChanged: () => Promise<void>; setMsg: (m: Msg | null) => void }) {
   const [name, setName] = useState(vet.name)
@@ -493,20 +481,20 @@ function VetRow({ vet, onChanged, setMsg }: { vet: Vet; onChanged: () => Promise
       <td><input value={license} placeholder="License #" onChange={(e) => setLicense(e.target.value)} /></td>
       <td>
         {sigUrl ? (
-          <img src={sigUrl} alt={`${vet.name} signature`} style={{ maxHeight: 32, maxWidth: 140, display: 'block', marginBottom: 4 }} />
+          <img src={sigUrl} alt={`${vet.name} signature`} className="vet-signature" />
         ) : (
-          <div style={muted}>{vet.signature_path ? 'Uploaded' : 'None'}</div>
+          <div className="text-muted">{vet.signature_path ? 'Uploaded' : 'None'}</div>
         )}
         <button type="button" className="btn-outline" disabled={busy} onClick={() => setDrawing(true)}>
           ✍️ {vet.signature_path ? 'Redraw' : 'Draw signature'}
         </button>
-        <label style={{ display: 'block', marginTop: '0.35rem', fontSize: '0.8rem', ...muted }}>
+        <label className="vet-signature-label">
           or upload an image:
           <input
             type="file"
             accept="image/png,image/jpeg"
             disabled={busy}
-            style={{ display: 'block', marginTop: '0.2rem' }}
+            className="vet-signature-input"
             onChange={(e) => {
               const f = e.target.files?.[0]
               e.target.value = ''
@@ -526,8 +514,8 @@ function VetRow({ vet, onChanged, setMsg }: { vet: Vet; onChanged: () => Promise
           />
         )}
       </td>
-      <td>{vet.is_primary ? <strong>Primary</strong> : vet.active ? 'Active' : <span style={muted}>Inactive</span>}</td>
-      <td style={{ whiteSpace: 'nowrap' }}>
+      <td>{vet.is_primary ? <strong>Primary</strong> : vet.active ? 'Active' : <span className="text-muted">Inactive</span>}</td>
+      <td className="nowrap">
         {dirty && (
           <button type="button" className="btn-outline" disabled={busy || !name.trim()} onClick={save}>Save</button>
         )}{' '}
@@ -584,7 +572,7 @@ function VetsSection() {
       {msg && <div className={msg.type === 'error' ? 'warning-bar' : 'sh-success'}>{msg.text}</div>}
       <div className="card">
         <div className="card-body">
-          <p style={{ ...muted, fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+          <p className="settings-hint">
             Active vets appear under “Administered By” when logging vaccines. The primary vet&apos;s name, license number
             and signature go on every rabies certificate. Renaming a vet doesn&apos;t change vaccinations already logged.
           </p>
@@ -605,7 +593,7 @@ function VetsSection() {
               </table>
             </div>
           )}
-          <form onSubmit={addVet} style={{ marginTop: '1rem' }}>
+          <form onSubmit={addVet} className="settings-add-form">
             <div className="sh-row">
               <div className="sh-field">
                 <label>New vet&apos;s name</label>
@@ -656,7 +644,7 @@ export default function OrgSettingsPage() {
           ))}
         </div>
         {(tab === 'org' || tab === 'comms') && (
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+          <p className="settings-hint">
             Save Settings saves the Organization and Communication tabs together.
           </p>
         )}

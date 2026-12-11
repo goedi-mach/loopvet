@@ -161,7 +161,7 @@ export default function UserManagement() {
 
         <div className="sh-section sh-section-gap">All Users</div>
         <div className="card">
-          {loadError && <div className="warning-bar" style={{ margin: '1rem' }}>Error: {loadError}</div>}
+          {loadError && <div className="warning-bar um-load-error">Error: {loadError}</div>}
           {!users && !loadError && <div className="state-msg">Loading users…</div>}
           {users && users.length === 0 && <div className="state-msg">No users found.</div>}
           {users && users.length > 0 && (
@@ -191,8 +191,8 @@ export default function UserManagement() {
                         {hasSignInInfo && (
                           <td>{pending ? <span className="sh-pill warn">Invited</span> : <span className="sh-pill done">Active</span>}</td>
                         )}
-                        <td style={{ color: 'var(--text-muted)' }}>{fmtJoined(u.created_at)}</td>
-                        <td style={{ whiteSpace: 'nowrap' }}>
+                        <td className="text-muted">{fmtJoined(u.created_at)}</td>
+                        <td className="nowrap">
                           {isMe ? (
                             <span className="um-you">—</span>
                           ) : (
@@ -205,8 +205,7 @@ export default function UserManagement() {
                               {(!hasSignInInfo || pending) && (
                                 <button
                                   type="button"
-                                  className="sh-mini"
-                                  style={{ marginLeft: '0.4rem' }}
+                                  className="sh-mini um-resend"
                                   disabled={resending === u.id}
                                   onClick={() => resend(u)}
                                 >

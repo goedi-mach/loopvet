@@ -52,13 +52,13 @@ export async function request(path: string, init: RequestInit = {}): Promise<Res
 }
 
 // Read rows. `path` is everything after /rest/v1/, e.g. 'clients?archived=eq.false'
-export async function sbGet<T = any>(path: string): Promise<T> {
+export async function sbGet<T = unknown>(path: string): Promise<T> {
   const res = await request(`/rest/v1/${path}`, { headers: { Accept: 'application/json' } })
   return res.json()
 }
 
 // Insert a row and get it back
-export async function sbPost<T = any>(table: string, data: unknown): Promise<T[]> {
+export async function sbPost<T = unknown>(table: string, data: unknown): Promise<T[]> {
   const res = await request(`/rest/v1/${table}`, {
     method: 'POST',
     headers: { Prefer: 'return=representation' },
@@ -71,7 +71,7 @@ export async function sbPost<T = any>(table: string, data: unknown): Promise<T[]
 }
 
 // Update rows and get them back. `path` like 'clients?id=eq.123'
-export async function sbPatch<T = any>(path: string, data: unknown): Promise<T[]> {
+export async function sbPatch<T = unknown>(path: string, data: unknown): Promise<T[]> {
   const res = await request(`/rest/v1/${path}`, {
     method: 'PATCH',
     headers: { Prefer: 'return=representation' },
@@ -82,7 +82,7 @@ export async function sbPatch<T = any>(path: string, data: unknown): Promise<T[]
 
 // Delete rows and return them. An empty array means nothing was deleted
 // (usually a database permission rule), so callers should check for that.
-export async function sbDelete<T = any>(path: string): Promise<T[]> {
+export async function sbDelete<T = unknown>(path: string): Promise<T[]> {
   const res = await request(`/rest/v1/${path}`, {
     method: 'DELETE',
     headers: { Prefer: 'return=representation' },
@@ -93,7 +93,7 @@ export async function sbDelete<T = any>(path: string): Promise<T[]> {
 
 // Read every row of a large query, 1000 at a time (the server caps each response).
 // `path` must not contain its own `limit=`.
-export async function sbGetAll<T = any>(path: string, pageSize = 1000): Promise<T[]> {
+export async function sbGetAll<T = unknown>(path: string, pageSize = 1000): Promise<T[]> {
   const all: T[] = []
   for (let from = 0; ; from += pageSize) {
     const res = await request(`/rest/v1/${path}`, {

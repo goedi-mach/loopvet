@@ -701,3 +701,26 @@
 .intake .defer-banner-title { font-weight: 800; color: var(--amber); font-size: 0.9rem; margin-bottom: 0.35rem; }
 .intake .defer-row { display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; padding: 0.2rem 0; }
 .intake .defer-meta { color: var(--text-muted); flex: 1; }
+
+/* Note at the top of a clinic-day panel (microchip, vaccine, give-at-next-clinic) */
+.intake p.field-note.panel-intro { margin-top: 0; margin-bottom: 0.85rem; }
+.intake p.field-note.panel-question { margin-top: 0; margin-bottom: 0.75rem; }
+
+/* Merge clients */
+.intake div.mc-intro { margin-bottom: 1.25rem; }
+.intake strong.mc-a { color: var(--navy); }
+.intake strong.mc-b { color: var(--coral-dark, #d96b62); }
+.intake div.mc-shrink { min-width: 0; }
+.intake th.mc-field-col { width: 110px; }
+.intake div.mc-explain { max-width: 520px; }
+.intake div.mc-done-icon { font-size: 3rem; }
+.intake div.mc-done-msg { margin: 0.5rem 0 1.5rem; font-size: 0.9rem; }
+.intake div.mc-centered { justify-content: center; }
+.intake a.mc-link { text-decoration: none; }
+.intake p.mc-confirm-text { font-size: 0.9rem; line-height: 1.6; }
+.intake ul.mc-confirm-list { margin: 0.5rem 0 0.75rem 1.1rem; font-size: 0.9rem; line-height: 1.6; }
+.intake p.mc-confirm-note { font-size: 0.9rem; }
+
+/* User management */
+.intake div.um-load-error { margin: 1rem; }
+.intake button.um-resend { margin-left: 0.4rem; }
