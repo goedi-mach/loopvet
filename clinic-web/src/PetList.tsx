@@ -154,7 +154,28 @@ export default function PetList({ clientId, allowDelete, renderSelected }: Props
           {!pets && !loadError && <div className="empty-state">Loading…</div>}
           {pets && pets.length === 0 && <div className="empty-state">No pets on record yet.</div>}
 
-          {pets?.map((p) =>
+                    {selectedPetId && pets && pets.length > 1 && (
+            <div className="pet-tabs" role="tablist">
+              {pets.filter((p) => !p.archived).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={p.id === selectedPetId}
+                  className={p.id === selectedPetId ? 'pet-tab active' : 'pet-tab'}
+                  onClick={() => setSelectedPetId(p.id)}
+                >
+                  {p.name}
+                  {p.species && <span className="pet-tab-species"> · {p.species}</span>}
+                </button>
+              ))}
+              <button type="button" className="pet-tab ghost" onClick={() => setSelectedPetId(null)}>
+                All pets
+              </button>
+            </div>
+          )}
+
+          {pets?.filter((p) => !selectedPetId || p.id === selectedPetId).map((p) =>
             editingId === p.id ? (
               <div key={p.id} className="pet-edit-box">
                 <div className="pet-edit-title">Edit {p.name}</div>
