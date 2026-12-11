@@ -116,7 +116,7 @@ export default function SetPassword() {
 
       {status === 'success' && (
         <p className="banner success">
-          ✅ Password set! You can now <a href="/login.html">sign in</a>.
+          ✅ Password set! You can now <a href="/login">sign in</a>.
         </p>
       )}
 

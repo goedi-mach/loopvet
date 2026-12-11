@@ -18,13 +18,7 @@ function getRoleFromToken(token: string) {
 }
 
 function pageForRole(role: string) {
-  return role === 'staff' || role === 'admin' ? 'staff-home.html' : 'clinic.html'
-}
-
-// Pages already rebuilt in React. Anything not listed here still lives in the old HTML site.
-
-const REACT_ROUTES: Record<string, string> = {
-  'clinic.html': '/clinic',
+  return role === 'staff' || role === 'admin' ? '/staff-home' : '/clinic'
 }
 
 export default function Login() {
@@ -33,31 +27,17 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
-  const [destination, setDestination] = useState('')
   const [error, setError] = useState(() =>
     new URLSearchParams(window.location.search).get('expired') === '1'
       ? 'Your session has expired. Please sign in again.'
       : ''
   )
 
-  // React pages: navigate inside the app.
-  // Not converted yet: on localhost just show where we would go, otherwise load the old page.
-  function goTo(page: string) {
-    const route = REACT_ROUTES[page]
-    if (route) {
-      navigate(route, { replace: true })
-    } else if (import.meta.env.DEV) {
-      setDestination(page)
-    } else {
-      window.location.href = page
-    }
-  }
-
   // Runs once on load: skip the form if already signed in
   useEffect(() => {
     const saved = localStorage.getItem('loopvet_token')
-    if (saved) goTo(pageForRole(getRoleFromToken(saved)))
-  }, [])
+    if (saved) navigate(pageForRole(getRoleFromToken(saved)), { replace: true })
+  }, [navigate])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -79,33 +59,11 @@ export default function Login() {
       localStorage.setItem('loopvet_token', data.access_token)
       localStorage.setItem('loopvet_refresh_token', data.refresh_token)
       localStorage.setItem('loopvet_email', email.trim())
-      goTo(pageForRole(getRoleFromToken(data.access_token)))
+      navigate(pageForRole(getRoleFromToken(data.access_token)), { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
       setLoading(false)
     }
-  }
-
-  function devSignOut() {
-    localStorage.removeItem('loopvet_token')
-    localStorage.removeItem('loopvet_refresh_token')
-    localStorage.removeItem('loopvet_email')
-    setDestination('')
-    setLoading(false)
-  }
-
-  // Local-testing screen (only reachable when running on localhost)
-  if (destination) {
-    return (
-      <div className="login-card">
-        <h1>🐾 LoopVet</h1>
-        <p className="login-subtitle">Signed in (local test)</p>
-        <p className="login-note">
-          In the real app you would now be sent to <strong>{destination}</strong>.
-        </p>
-        <button className="btn-login" onClick={devSignOut}>Sign out (test only)</button>
-      </div>
-    )
   }
 
   return (

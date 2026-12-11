@@ -10,7 +10,7 @@ import { todayStr } from './lib/dates'
 import './Intake.css'
 
 const TOOLS = [
-  { href: '/tools/reminders.html', icon: '📬', label: 'Reminders', sub: 'Email templates & send history' },
+  { to: '/tools/reminders', icon: '📬', label: 'Reminders', sub: 'Email templates & send history' },
   { to: '/tools/batch-certs', icon: '📄', label: 'Batch Certificates', sub: 'Download all rabies certs by date' },
   { to: '/tools/merge-clients', icon: '👯', label: 'Merge Tool', sub: 'Merge duplicate client records' },
 ]
@@ -87,10 +87,8 @@ export default function StaffHome() {
                 <div className="sh-tile-sub">{t.sub}</div>
               </>
             )
-            return t.to ? (
+            return (
               <Link key={t.label} to={t.to} className="sh-tile">{body}</Link>
-            ) : (
-              <a key={t.label} href={t.href} className="sh-tile">{body}</a>
             )
           })}
             {isAdmin && (
