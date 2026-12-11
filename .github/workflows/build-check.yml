@@ -19,3 +19,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Email functions (api/) have their own tests, run from the repo root
+      - run: npm ci
+        working-directory: .
+      - run: npm test
+        working-directory: .

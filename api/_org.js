@@ -20,7 +20,8 @@ const DEFAULTS = {
   microchip_register_url: null,
 };
 
-const esc = s => String(s ?? '')
+// Anything that came from a client/pet record must be escaped before it goes into HTML.
+export const esc = s => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
