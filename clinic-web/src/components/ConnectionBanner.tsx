@@ -16,12 +16,12 @@ export default function ConnectionBanner() {
     const down = () => setOffline(true)
     const up = () => setOffline(false)
     window.addEventListener('offline', down)
-    window.addEventListener('loopy:offline', down)
-    window.addEventListener('loopy:online', up)
+    window.addEventListener('loopvet:offline', down)
+    window.addEventListener('loopvet:online', up)
     return () => {
       window.removeEventListener('offline', down)
-      window.removeEventListener('loopy:offline', down)
-      window.removeEventListener('loopy:online', up)
+      window.removeEventListener('loopvet:offline', down)
+      window.removeEventListener('loopvet:online', up)
     }
   }, [])
 

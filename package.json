@@ -1,5 +1,5 @@
 {
-  "name": "loopy",
+  "name": "loopvet",
   "version": "1.0.0",
   "description": "Open-source clinic management web app for community vaccine clinics: registration, vaccine logging, rabies certificates, reminders and reporting.",
   "scripts": {

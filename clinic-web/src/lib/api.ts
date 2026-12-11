@@ -24,7 +24,7 @@ export async function request(path: string, init: RequestInit = {}): Promise<Res
     })
   } catch {
     // fetch only throws when the request never reached the server (no Wi-Fi, no signal)
-    window.dispatchEvent(new Event('loopy:offline'))
+    window.dispatchEvent(new Event('loopvet:offline'))
     const saving = init.method && init.method !== 'GET'
     throw new Error(
       saving
@@ -32,7 +32,7 @@ export async function request(path: string, init: RequestInit = {}): Promise<Res
         : 'No connection — could not load. Try again when the connection is back.'
     )
   }
-  window.dispatchEvent(new Event('loopy:online'))
+  window.dispatchEvent(new Event('loopvet:online'))
 
   if (res.status === 401) {
     clearSession()
