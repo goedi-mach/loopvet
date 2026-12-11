@@ -90,15 +90,7 @@ export default function Clinic() {
               showAttendance
               onDeleted={handleDeleted}
               renderPet={(pet, reload) => (
-                <>
-                  <DischargePanel key={pet.id} pet={pet} client={selected} onLogged={markDischarged} onPetChanged={reload} />
-                  <div className="print-links">
-                    🖨 Print {pet.name}'s record:{' '}
-                    <a href={`/client/${selected.id}/print/${pet.id}?lang=en`} target="_blank" rel="noreferrer">English</a>
-                    {' · '}
-                    <a href={`/client/${selected.id}/print/${pet.id}?lang=es`} target="_blank" rel="noreferrer">Español</a>
-                  </div>
-                </>
+                <DischargePanel key={pet.id} pet={pet} client={selected} onLogged={markDischarged} onPetChanged={reload} />
               )}
             />
           ) : (

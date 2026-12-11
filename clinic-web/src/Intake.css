@@ -724,3 +724,17 @@
 /* User management */
 .intake div.um-load-error { margin: 1rem; }
 .intake button.um-resend { margin-left: 0.4rem; }
+/* Compact pet action bar (microchip + print) */
+.intake .pet-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.25rem; background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1.25rem; margin-bottom: 1.25rem; }
+.intake .pet-tool { flex: 1 1 280px; }
+.intake .pet-tool .msg { margin: 0 0 0.5rem; }
+.intake .pet-tool-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.intake .chip-badge { font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--green-light); color: #1f6b47; }
+.intake .pet-tool-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
+.intake .pet-tool-form .form-field { flex: 1 1 220px; margin: 0; }
+.intake .pet-print { font-size: 0.85rem; font-weight: 700; padding-top: 0.4rem; }
+.intake .pet-print a { color: var(--navy); }
+
+/* "Give at next clinic" inside the Log a Vaccine card */
+.intake .defer-inline { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.intake .defer-panel { margin-top: 0.9rem; background: var(--amber-light); border: 1.5px solid var(--amber); border-radius: 10px; padding: 1rem; }

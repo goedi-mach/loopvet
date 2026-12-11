@@ -41,7 +41,7 @@ interface Props {
 }
 
 export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }: Props) {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
   const vaccineTypes = useVaccineTypes()
   const [records, setRecords] = useState<Vaccination[] | null>(null)
   const [error, setError] = useState('')
@@ -51,6 +51,11 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
   const [editing, setEditing] = useState<Vaccination | null>(null)
   const [edit, setEdit] = useState({ lot: '', tag: '', date: '', next: '' })
   const [editMsg, setEditMsg] = useState('')
+
+  // Start collapsed, but open by itself when the vet flagged vaccines for this visit
+  useEffect(() => {
+    if (deferrals.length > 0) setOpen(true)
+  }, [deferrals.length])
 
   // Load (and reload after a log, edit, or delete)
   useEffect(() => {

@@ -19,7 +19,17 @@ export default function DischargePanel({ pet, client, onLogged, onPetChanged }: 
 
   return (
     <>
-      <MicrochipLog pet={pet} onChanged={onPetChanged} />
+      {/* Small action bar right under the pet header: microchip + print links */}
+      <div className="pet-toolbar">
+        <MicrochipLog pet={pet} onChanged={onPetChanged} />
+        <div className="pet-print">
+          🖨 Print record:{' '}
+          <a href={`/client/${client.id}/print/${pet.id}?lang=en`} target="_blank" rel="noreferrer">English</a>
+          {' · '}
+          <a href={`/client/${client.id}/print/${pet.id}?lang=es`} target="_blank" rel="noreferrer">Español</a>
+        </div>
+      </div>
+
       <VaccineLog
         pet={pet}
         client={client}
@@ -27,8 +37,9 @@ export default function DischargePanel({ pet, client, onLogged, onPetChanged }: 
           setRefreshKey((k) => k + 1)
           await onLogged()
         }}
+        footer={<DeferVaccines pet={pet} refreshKey={refreshKey} onSaved={() => setRefreshKey((k) => k + 1)} />}
       />
-      <DeferVaccines pet={pet} refreshKey={refreshKey} onSaved={() => setRefreshKey((k) => k + 1)} />
+
       <VaccineHistory pet={pet} client={client} editable refreshKey={refreshKey} />
     </>
   )

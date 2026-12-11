@@ -14,7 +14,7 @@ interface Props {
 
 export default function Documents({ clientId, petId, title }: Props) {
   const [docs, setDocs] = useState<Attachment[] | null>(null)
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [msg, setMsg] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
 
