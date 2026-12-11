@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
+import { useLoad } from './hooks/useLoad'
 import { sbGetAll } from './lib/api'
 import { dayNumber, fmtShort } from './lib/dates'
 import { TIER_LABEL, loadZipDemo, needTier, type ZipDemo } from './lib/zipDemo'
@@ -11,10 +12,12 @@ interface EventLite {
   clinic_type: string | null
   completed: boolean
 }
+// One run of the report: the dates picked, and all clinics as they were loaded for that run
 interface Range {
   from: string
   to: string
   eventDate: string | null
+  events: EventLite[]
 }
 interface VaxLite {
   date_given: string
@@ -24,23 +27,6 @@ interface VaxLite {
 interface State<T> {
   data: T | null
   error: string
-}
-
-// Runs a loader whenever deps change; one failing section never blanks the others
-function useLoad<T>(fn: () => Promise<T>, deps: unknown[]): State<T> {
-  const [state, setState] = useState<State<T>>({ data: null, error: '' })
-  useEffect(() => {
-    let cancelled = false
-    setState({ data: null, error: '' })
-    fn()
-      .then((data) => !cancelled && setState({ data, error: '' }))
-      .catch((e) => !cancelled && setState({ data: null, error: e instanceof Error ? e.message : 'Could not load' }))
-    return () => {
-      cancelled = true
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
-  return state
 }
 
 function Body<T>({ s, children }: { s: State<T>; children: (d: NonNullable<T>) => ReactNode }) {
@@ -73,11 +59,11 @@ function Split({ a, b }: { a: number; b: number }) {
   )
 }
 
-export default function ReportExtras({ range, events }: { range: Range | null; events: EventLite[] }) {
+export default function ReportExtras({ range }: { range: Range | null }) {
   const [showDemo, setShowDemo] = useState(false)
 
   // New vs returning: a client is "returning" if vaccinated on more than one date
-  const nvr = useLoad(async () => {
+  const nvr = useLoad(useCallback(async () => {
     if (!range) return null
     const eventDate = range.eventDate
     const vax = await sbGetAll<VaxLite>('vaccinations?select=date_given,pets(client_id)&order=id.asc')
@@ -105,13 +91,13 @@ export default function ReportExtras({ range, events }: { range: Range | null; e
       event = { new: en, ret: er }
     }
     return { new: n, ret: r, event, eventDate }
-  }, [range])
+  }, [range]), 'Could not load')
 
   // Waste for events inside the range
-  const waste = useLoad(async () => {
+  const waste = useLoad(useCallback(async () => {
     if (!range) return null
     const ids = new Set(
-      events
+      range.events
         .filter((e) => (!range.from || e.event_date >= range.from) && (!range.to || e.event_date <= range.to))
         .map((e) => e.id)
     )
@@ -125,12 +111,12 @@ export default function ReportExtras({ range, events }: { range: Range | null; e
     }
     const list = [...totals.entries()].sort((a, b) => b[1] - a[1])
     return { list, total: list.reduce((s, [, n]) => s + n, 0) }
-  }, [range])
+  }, [range]), 'Could not load')
 
   // Booster return rate, rebuilt from vaccinations (not from clients.event_date)
-  const booster = useLoad(async () => {
+  const booster = useLoad(useCallback(async () => {
     if (!range) return null
-    const done = events.filter((e) => e.completed).sort((a, b) => a.event_date.localeCompare(b.event_date))
+    const done = range.events.filter((e) => e.completed).sort((a, b) => a.event_date.localeCompare(b.event_date))
     const vaccineClinics = done.filter((e) => e.clinic_type === 'Vaccine Clinic')
     const boosterClinics = done.filter((e) => e.clinic_type === 'Booster Clinic')
     const pairs = vaccineClinics.flatMap((vc) => {
@@ -153,10 +139,10 @@ export default function ReportExtras({ range, events }: { range: Range | null; e
       })
     )
     return rows
-  }, [range])
+  }, [range]), 'Could not load')
 
   // ZIP codes of clients in range (first 5 digits, so ZIP+4 groups together)
-  const zips = useLoad(async () => {
+  const zips = useLoad(useCallback(async () => {
     if (!range) return null
     const f = (range.from ? `&event_date=gte.${range.from}` : '') + (range.to ? `&event_date=lte.${range.to}` : '')
     const [rows, demo] = await Promise.all([
@@ -173,7 +159,7 @@ export default function ReportExtras({ range, events }: { range: Range | null; e
     }
     const list = [...counts.entries()].filter(([, c]) => pct(c, total) >= 3).sort((a, b) => b[1] - a[1])
     return { total, list, demo }
-  }, [range])
+  }, [range]), 'Could not load')
 
   return (
     <>

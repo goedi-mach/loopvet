@@ -61,7 +61,7 @@ export default function Attendance({ client }: { client: Client }) {
       const row = rows[0]
       if (!row?.waiver_signature) throw new Error('No signature is saved for this visit')
       const bytes = await buildWaiverPdf({ ...row, waiver_signature: row.waiver_signature }, client)
-      const name = (client.name || 'client').replace(/\s+/g, '_').replace(/[^\w\-]/g, '')
+      const name = (client.name || 'client').replace(/\s+/g, '_').replace(/[^\w-]/g, '')
       saveCertFile(bytes, `Waiver_${name}_${row.event_date || 'unknown'}.pdf`)
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Waiver PDF failed')

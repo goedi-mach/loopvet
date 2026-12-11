@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { sbGet } from './lib/api';
+import { errText, sbGet } from './lib/api';
+import { fmtShort } from './lib/dates';
 import { apiPost } from './reminderApi';
-import { fmtDate } from './ReminderUpcoming';
 import ReminderPostClinic from './ReminderPostClinic';
 
 type PetRow = {
@@ -25,25 +25,26 @@ const MAX_PETS = 100;
 
 export default function ReminderManual() {
   const [q, setQ] = useState('');
-  const [results, setResults] = useState<Result[] | null>(null);
+  const [found, setFound] = useState<Result[] | null>(null);
   const [searching, setSearching] = useState(false);
-  const [note, setNote] = useState('');
+  const [foundNote, setFoundNote] = useState('');
   const [msg, setMsg] = useState<Msg>(null);
   const [sendingId, setSendingId] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const seq = useRef(0);
 
+  // Search once typing pauses; nothing is searched or shown for fewer than 2 characters
+  const term = q.replace(/[*%,()]/g, ' ').trim();
+  const tooShort = term.length < 2;
+  const results = tooShort ? null : found;
+  const note = tooShort ? '' : foundNote;
+
   useEffect(() => {
-    const term = q.replace(/[*%,()]/g, ' ').trim();
-    if (term.length < 2) {
-      setResults(null);
-      setNote('');
-      return;
-    }
+    if (tooShort) return;
     const mine = ++seq.current;
     const t = setTimeout(async () => {
       setSearching(true);
-      setNote('');
+      setFoundNote('');
       try {
         const enc = encodeURIComponent(term);
         const [cl, petsByName] = await Promise.all([
@@ -67,7 +68,7 @@ export default function ReminderManual() {
         let pets = [...petMap.values()];
         if (pets.length > MAX_PETS) {
           pets = pets.slice(0, MAX_PETS);
-          if (mine === seq.current) setNote(`Showing the first ${MAX_PETS} pets. Narrow your search.`);
+          if (mine === seq.current) setFoundNote(`Showing the first ${MAX_PETS} pets. Narrow your search.`);
         }
 
         let out: Result[] = [];
@@ -78,18 +79,18 @@ export default function ReminderManual() {
           );
           out = vax.map(v => ({ vax: v, pet: petMap.get(v.pet_id)! })).filter(r => r.pet);
         }
-        if (mine === seq.current) setResults(out);
-      } catch (e: any) {
+        if (mine === seq.current) setFound(out);
+      } catch (e) {
         if (mine === seq.current) {
-          setResults([]);
-          setMsg({ type: 'error', text: 'Search error: ' + (e.message || e) });
+          setFound([]);
+          setMsg({ type: 'error', text: 'Search error: ' + errText(e) });
         }
       } finally {
         if (mine === seq.current) setSearching(false);
       }
     }, 350);
     return () => clearTimeout(t);
-  }, [q, refresh]);
+  }, [term, tooShort, refresh]);
 
   async function sendOne(r: Result, type: '2w' | '1w') {
     const label = type === '2w' ? '2-week' : '1-week';
@@ -154,7 +155,7 @@ export default function ReminderManual() {
                       <td>{c?.name || '—'}</td>
                       <td className="rm-small">{c?.email || <span className="rm-noemail">No email</span>}</td>
                       <td className="rm-small">{r.vax.vaccine_name || '—'}</td>
-                      <td>{fmtDate(r.vax.next_due)}</td>
+                      <td>{fmtShort(r.vax.next_due)}</td>
                       <td>{r.vax.reminder_2w_sent ? <span className="rm-badge sent">Sent</span> : <span className="rm-badge none">—</span>}</td>
                       <td>{r.vax.reminder_1w_sent ? <span className="rm-badge sent">Sent</span> : <span className="rm-badge none">—</span>}</td>
                       <td>

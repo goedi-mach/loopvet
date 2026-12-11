@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { sbGet, sbGetAll, sbPatch, sbPost } from './lib/api'
+import { useLoad } from './hooks/useLoad'
+import { errText, sbGet, sbGetAll, sbPatch, sbPost } from './lib/api'
 import { todayStr } from './lib/dates'
 import { useVaccineTypes } from './lib/vaccines'
 import './Intake.css'
@@ -35,15 +36,12 @@ function monthsAgo(n: number) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-const errText = (err: unknown, fallback = 'Something went wrong') => (err instanceof Error ? err.message : fallback)
 
 export default function LotsCard() {
   // Vaccine names by key (inactive ones too, so old lots still show a name)
   const vaccineTypes = useVaccineTypes()
   const VAX_LABELS: Record<string, string> = Object.fromEntries((vaccineTypes || []).map((t) => [t.key, t.label]))
   const activeTypes = (vaccineTypes || []).filter((t) => t.active)
-  const [lots, setLots] = useState<Lot[] | null>(null)
-  const [loadError, setLoadError] = useState('')
   const [showArchived, setShowArchived] = useState(false)
   const [msg, setMsg] = useState<Msg | null>(null)
   const [form, setForm] = useState(emptyForm)
@@ -51,20 +49,13 @@ export default function LotsCard() {
   const [saving, setSaving] = useState(false)
   const [sweeping, setSweeping] = useState(false)
 
-  const load = useCallback(async () => {
-    const filter = showArchived ? '' : 'archived=eq.false&'
-    try {
-      const rows: Lot[] = await sbGet(`vaccine_inventory?${filter}order=vaccine_type.asc,created_at.desc,id.asc`)
-      setLots(rows)
-      setLoadError('')
-    } catch (err) {
-      setLoadError(errText(err, 'Could not load lots'))
-    }
-  }, [showArchived])
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const { data: lots, error: loadError, reload: load } = useLoad(
+    useCallback(() => {
+      const filter = showArchived ? '' : 'archived=eq.false&'
+      return sbGet<Lot[]>(`vaccine_inventory?${filter}order=vaccine_type.asc,created_at.desc,id.asc`)
+    }, [showArchived]),
+    'Could not load lots'
+  )
 
   // Messages fade after 5 seconds
   useEffect(() => {
@@ -88,6 +79,7 @@ export default function LotsCard() {
     change(
       'Deactivate this lot? Clinic volunteers will no longer see it.',
       id,
+      // eslint-disable-next-line react/purity -- runs on click, not while drawing
       { active: false, archived: true, deactivated_at: new Date().toISOString() },
       'Lot deactivated.'
     )

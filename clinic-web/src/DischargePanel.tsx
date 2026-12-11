@@ -12,6 +12,8 @@ interface Props {
   onPetChanged: () => Promise<void> | void
 }
 
+// Clinic.tsx renders this with key={pet.id}, so React builds every form below from scratch
+// for each pet: nothing typed for one pet can carry over to the next.
 export default function DischargePanel({ pet, client, onLogged, onPetChanged }: Props) {
   const [refreshKey, setRefreshKey] = useState(0)
 

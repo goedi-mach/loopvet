@@ -20,7 +20,7 @@ export default function VaccineLog({ pet, client, onLogged }: Props) {
   const [durIdx, setDurIdx] = useState('')
   const [lot, setLot] = useState('')
   const [date, setDate] = useState(todayStr())
-  const [nextDue, setNextDue] = useState('')
+  const [nextDueEdit, setNextDueEdit] = useState<string | null>(null) // a due date typed by hand
   const [vets, setVets] = useState<Vet[]>([])
   const [admin, setAdmin] = useState('')
   const [tag, setTag] = useState('')
@@ -47,18 +47,6 @@ export default function VaccineLog({ pet, client, onLogged }: Props) {
       .catch((err) => setLotsError(err instanceof Error ? err.message : 'Could not load lots'))
   }, [])
 
-  // Start fresh whenever a different pet is selected
-  useEffect(() => {
-    setVaxIdx('')
-    setDurIdx('')
-    setLot('')
-    setTag('')
-    setDose('')
-    setColors(pet.colors_markings || '')
-    setMsg(null)
-    setLastRabies(null)
-  }, [pet.id, pet.colors_markings])
-
   const types = useVaccineTypes()
   const options = typesForSpecies(types || [], pet.species || '')
   const vax = vaxIdx === '' ? null : options[+vaxIdx]
@@ -69,14 +57,13 @@ export default function VaccineLog({ pet, client, onLogged }: Props) {
   const expired = !!selectedLot?.exp_date && !!date && selectedLot.exp_date < date
   const mfr = (selectedLot?.manufacturer || '').toUpperCase()
 
-  // Next due follows the date and duration
-  useEffect(() => {
-    setNextDue(dur && date ? calcNextDue(date, dur) : '')
-  }, [date, dur])
+  // Next due follows the date and duration, unless it was typed by hand since they last changed
+  const nextDue = nextDueEdit ?? (dur && date ? calcNextDue(date, dur) : '')
 
   function onVaxChange(value: string) {
     setVaxIdx(value)
     setDurIdx('')
+    setNextDueEdit(null)
     setMsg(null)
     const v = value === '' ? null : options[+value]
     const choices = v ? lots.filter((l) => l.vaccine_type === v.key) : []
@@ -122,6 +109,7 @@ export default function VaccineLog({ pet, client, onLogged }: Props) {
       // Clear the vaccine fields but keep the date for the next one
       setVaxIdx('')
       setDurIdx('')
+      setNextDueEdit(null)
       setLot('')
       setTag('')
       setDose('')
@@ -186,7 +174,7 @@ export default function VaccineLog({ pet, client, onLogged }: Props) {
           {vax && (
             <div className="form-field">
               <label>Duration *</label>
-              <select value={durIdx} onChange={(e) => setDurIdx(e.target.value)}>
+              <select value={durIdx} onChange={(e) => { setDurIdx(e.target.value); setNextDueEdit(null) }}>
                 <option value="">— Select —</option>
                 {durations.map((d, i) => (
                   <option key={d.label} value={i}>{d.label}</option>
@@ -198,11 +186,11 @@ export default function VaccineLog({ pet, client, onLogged }: Props) {
           <div className="form-row">
             <div className="form-field">
               <label>Date Given *</label>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              <input type="date" value={date} onChange={(e) => { setDate(e.target.value); setNextDueEdit(null) }} />
             </div>
             <div className="form-field">
               <label>Next Due</label>
-              <input type="date" value={nextDue} onChange={(e) => setNextDue(e.target.value)} />
+              <input type="date" value={nextDue} onChange={(e) => setNextDueEdit(e.target.value)} />
             </div>
           </div>
 

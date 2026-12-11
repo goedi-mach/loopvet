@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { sbGet, sbPatch, sbPost } from './lib/api'
+import { useCallback, useState, type FormEvent } from 'react'
+import { useLoad } from './hooks/useLoad'
+import { errText, sbGet, sbPatch, sbPost } from './lib/api'
 import { loadVaccineTypes, type Duration, type VaccineType } from './lib/vaccines'
 
 // Settings → Vaccines: the vaccine types clinics log (vaccine_types table).
@@ -19,7 +20,6 @@ const SPECIES = [
 const UNITS: Duration['unit'][] = ['weeks', 'months', 'years']
 const muted = { color: 'var(--text-muted)' }
 
-const errText = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong')
 const firstWord = (label: string) => label.trim().split(/\s+/)[0].toLowerCase()
 
 // "Feline Leukemia" -> "feline_leukemia", made unique among the existing keys
@@ -281,26 +281,13 @@ function VaccineRow({
 const emptyNew = { label: '', species: ['dog'] as string[], isRabies: false }
 
 export default function VaccineTypesSettings() {
-  const [types, setTypes] = useState<VaccineType[] | null>(null)
-  const [loadError, setLoadError] = useState('')
   const [msg, setMsg] = useState<Msg | null>(null)
   const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState(emptyNew)
   const [draftDurations, setDraftDurations] = useState<Duration[]>([{ label: '1 Year', unit: 'years', amount: 1 }])
   const [editingDraft, setEditingDraft] = useState(false)
 
-  const refresh = useCallback(async () => {
-    try {
-      setTypes(await loadVaccineTypes(true))
-      setLoadError('')
-    } catch (err) {
-      setLoadError(errText(err))
-    }
-  }, [])
-
-  useEffect(() => {
-    refresh()
-  }, [refresh])
+  const { data: types, error: loadError, reload: refresh } = useLoad(useCallback(() => loadVaccineTypes(true), []))
 
   async function add(e: FormEvent) {
     e.preventDefault()

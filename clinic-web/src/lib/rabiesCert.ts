@@ -162,7 +162,7 @@ export async function buildRabiesCert(r: Vaccination, pet: Pet, client: Client):
 }
 
 export function certFilename(pet: Pet, r: Vaccination) {
-  return `RabiesCert_${pet.name}_${r.date_given}.pdf`.replace(/[^\w.\-]+/g, '_')
+  return `RabiesCert_${pet.name}_${r.date_given}.pdf`.replace(/[^\w.-]+/g, '_')
 }
 
 export function saveCertFile(bytes: Uint8Array, filename: string) {

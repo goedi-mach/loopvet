@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useLoad } from './hooks/useLoad';
 import { sbGetAll } from './lib/api';
-import { todayStr } from './lib/dates';
+import { fmtShort, todayStr } from './lib/dates';
 
 export type RemRow = {
   id: string;
@@ -11,41 +12,23 @@ export type RemRow = {
   pets: { name: string | null; clients: { name: string | null; email: string | null } | null } | null;
 };
 
-export function fmtDate(d?: string | null) {
-  if (!d) return '—';
-  const [y, m, day] = d.slice(0, 10).split('-').map(Number);
-  return new Date(y, m - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
 function plusDays(ymd: string, n: number) {
   const [y, m, d] = ymd.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
 export default function ReminderUpcoming() {
-  const [rows, setRows] = useState<RemRow[] | null>(null);
-  const [err, setErr] = useState('');
-
-  async function load() {
-    setRows(null);
-    setErr('');
-    try {
+  const { data, error: err, reload: load } = useLoad(
+    useCallback(() => {
       const today = todayStr();
-      const in30 = plusDays(today, 30);
-      const data = await sbGetAll<RemRow>(
+      return sbGetAll<RemRow>(
         `vaccinations?select=id,vaccine_name,next_due,reminder_2w_sent,reminder_1w_sent,pets(name,clients(name,email))` +
-          `&next_due=gte.${today}&next_due=lte.${in30}&order=next_due.asc,id.asc`
+          `&next_due=gte.${today}&next_due=lte.${plusDays(today, 30)}&order=next_due.asc,id.asc`
       );
-      setRows(data);
-    } catch (e: any) {
-      setErr(e.message || 'Could not load');
-      setRows([]);
-    }
-  }
-
-  useEffect(() => {
-    load();
-  }, []);
+    }, []),
+    'Could not load'
+  );
+  const rows = data ?? (err ? [] : null); // an error shows an empty table under the message
 
   return (
     <div className="rm-card">
@@ -76,7 +59,7 @@ export default function ReminderUpcoming() {
                     <td>{c?.name || '—'}</td>
                     <td className="rm-small">{c?.email || <span className="rm-noemail">No email</span>}</td>
                     <td className="rm-small">{r.vaccine_name || '—'}</td>
-                    <td>{fmtDate(r.next_due)}</td>
+                    <td>{fmtShort(r.next_due)}</td>
                     <td>{r.reminder_2w_sent ? <span className="rm-badge sent">Sent</span> : <span className="rm-badge pending">Pending</span>}</td>
                     <td>{r.reminder_1w_sent ? <span className="rm-badge sent">Sent</span> : <span className="rm-badge pending">Pending</span>}</td>
                   </tr>

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type ChangeEvent } from 'react'
-import { request, sbDelete } from './lib/api'
+import { useCallback, useState, type ChangeEvent } from 'react'
+import { useLoad } from './hooks/useLoad'
+import { errText, request, sbDelete } from './lib/api'
 import { downloadCsv } from './lib/csv'
 import { ZIP_CSV_COLUMNS, loadZipDemo, parseZipCsv, type ZipDemo } from './lib/zipDemo'
 
@@ -9,28 +10,14 @@ interface Msg {
 }
 
 const muted = { color: 'var(--text-muted)' }
-const errText = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong')
 
 // Settings → Reports: the ZIP code figures shown under "Show demographics" on Reports
 export default function ZipDataSettings() {
-  const [current, setCurrent] = useState<ZipDemo[] | null>(null)
-  const [loadError, setLoadError] = useState('')
   const [pending, setPending] = useState<{ name: string; rows: ZipDemo[]; errors: string[] } | null>(null)
   const [msg, setMsg] = useState<Msg | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const refresh = useCallback(async () => {
-    try {
-      setCurrent(Object.values(await loadZipDemo()))
-      setLoadError('')
-    } catch (err) {
-      setLoadError(errText(err))
-    }
-  }, [])
-
-  useEffect(() => {
-    refresh()
-  }, [refresh])
+  const { data: current, error: loadError, reload: refresh } = useLoad(useCallback(async () => Object.values(await loadZipDemo()), []))
 
   function download() {
     const rows = (current || []).map((r) => ZIP_CSV_COLUMNS.map((c) => r[c]))

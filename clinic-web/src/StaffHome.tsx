@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import ClinicNav from './components/ClinicNav'
 import CloseOutDialog from './CloseOutDialog'
 import EventsCard, { type ClinicEvent } from './EventsCard'
 import LotsCard from './LotsCard'
+import { useLoad } from './hooks/useLoad'
 import { sbGet } from './lib/api'
 import { getRole } from './lib/auth'
 import { todayStr } from './lib/dates'
@@ -26,21 +27,12 @@ export default function StaffHome() {
   const isAdmin = getRole() === 'admin'
   const navigate = useNavigate()
   const [closing, setClosing] = useState<ClinicEvent | null>(null)
-  const [stale, setStale] = useState<ClinicEvent | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
-  const checkStale = useCallback(async () => {
-    try {
-      const rows: ClinicEvent[] = await sbGet(staleQuery())
-      setStale(rows[0] || null)
-    } catch {
-      setStale(null)
-    }
-  }, [])
-
-  useEffect(() => {
-    checkStale()
-  }, [checkStale, reloadKey])
+  // A past clinic that was never closed out (a failed check just shows no warning)
+  const { data: stale, reload: checkStale, setData: setStale } = useLoad(
+    useCallback(() => sbGet<ClinicEvent[]>(staleQuery()).then((rows) => rows[0] || null, () => null), [])
+  )
 
   async function closeStale() {
     try {
@@ -120,6 +112,7 @@ export default function StaffHome() {
           onDone={() => {
             setClosing(null)
             setReloadKey((k) => k + 1)
+            checkStale()
           }}
         />
       )}

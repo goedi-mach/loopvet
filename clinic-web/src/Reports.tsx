@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import ClinicNav from './components/ClinicNav'
 import { request, sbGetAll } from './lib/api'
 import { downloadCsv } from './lib/csv'
@@ -85,14 +85,14 @@ function Donut({ segs }: { segs: { label: string; count: number; color: string }
 }
 
 export default function Reports() {
-  const [dateFrom, setDateFrom] = useState(`${new Date().getFullYear()}-01-01`)
+  const [dateFrom, setDateFrom] = useState(() => `${new Date().getFullYear()}-01-01`)
   const [dateTo, setDateTo] = useState(todayStr())
   const [eventId, setEventId] = useState('')
   const [events, setEvents] = useState<EventLite[]>([])
   const [result, setResult] = useState<Result | null>(null)
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
-  const [range, setRange] = useState<{ from: string; to: string; eventDate: string | null } | null>(null)
+  const [range, setRange] = useState<{ from: string; to: string; eventDate: string | null; events: EventLite[] } | null>(null)
 
   async function run() {
     setRunning(true)
@@ -171,7 +171,7 @@ export default function Reports() {
             clients: d.clients.size,
           })),
       })
-    setRange({ from, to, eventDate: picked ? picked.event_date : null })
+    setRange({ from, to, eventDate: picked ? picked.event_date : null, events: evs })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not run the report')
     } finally {
@@ -179,9 +179,11 @@ export default function Reports() {
     }
   }
 
+  // Run once with the default range when the page opens; after that, only the Run button does
+  const runOnOpen = useEffectEvent(run)
   useEffect(() => {
-    run()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react/set-state-in-effect -- shows "running" right away, on purpose
+    runOnOpen()
   }, [])
 
   function exportEvents() {
@@ -315,7 +317,7 @@ export default function Reports() {
           )}
         </div>
         <p className="field-note">Pets and Clients totals add up each clinic's counts, so someone seen at two clinics is counted twice. The stat cards above count each person once.</p>
-        <ReportExtras range={range} events={events} />
+        <ReportExtras range={range} />
         <VaccineLookup />
       </div>
     </div>

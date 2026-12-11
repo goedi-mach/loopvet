@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useLoad } from './hooks/useLoad'
 import { sbDelete, sbGet, sbPatch, sbPost } from './lib/api'
 import { todayStr } from './lib/dates'
 import './Intake.css'
@@ -136,37 +137,24 @@ interface Props {
 export default function EventsCard({ reloadKey = 0, onComplete, onEmail }: Props) {
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming')
   const [showAll, setShowAll] = useState(false)
-  const [events, setEvents] = useState<ClinicEvent[] | null>(null)
-  const [loadError, setLoadError] = useState('')
   const [editing, setEditing] = useState<ClinicEvent | null>(null)
   const [form, setForm] = useState<EventForm>(emptyForm)
   const [formMsg, setFormMsg] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const load = useCallback(async () => {
-    const today = todayStr()
-    const path =
-      tab === 'upcoming'
-        ? `events?event_date=gte.${today}&completed=eq.false&order=event_date.asc,start_time.asc,id.asc&limit=100`
-        : `events?or=(event_date.lt.${today},completed.eq.true)&order=event_date.desc,start_time.desc,id.asc&limit=20`
-    try {
-      const rows: ClinicEvent[] = await sbGet(path)
-      setEvents(rows)
-      setLoadError('')
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Could not load events')
-    }
-  }, [tab])
-
-  useEffect(() => {
-    load()
-  }, [load, reloadKey])
-
-  function switchTab(next: 'upcoming' | 'past') {
-    if (next === tab) return
-    setEvents(null)
-    setTab(next)
-  }
+  // Loads again when the tab changes or the parent bumps reloadKey
+  const { data: events, error: loadError, reload: load } = useLoad(
+    useCallback(() => {
+      const today = todayStr()
+      return sbGet<ClinicEvent[]>(
+        tab === 'upcoming'
+          ? `events?event_date=gte.${today}&completed=eq.false&order=event_date.asc,start_time.asc,id.asc&limit=100`
+          : `events?or=(event_date.lt.${today},completed.eq.true)&order=event_date.desc,start_time.desc,id.asc&limit=20`
+      )
+    }, [tab]),
+    'Could not load events',
+    reloadKey
+  )
 
   async function add() {
     const problem = validate(form)
@@ -204,8 +192,8 @@ export default function EventsCard({ reloadKey = 0, onComplete, onEmail }: Props
       <div className="card-header"><span>📅 Clinic Events</span></div>
       <div className="card-body">
         <div className="sh-tabs">
-          <button type="button" className={tab === 'upcoming' ? 'sh-tab active' : 'sh-tab'} onClick={() => switchTab('upcoming')}>Upcoming</button>
-          <button type="button" className={tab === 'past' ? 'sh-tab active' : 'sh-tab'} onClick={() => switchTab('past')}>Past</button>
+          <button type="button" className={tab === 'upcoming' ? 'sh-tab active' : 'sh-tab'} onClick={() => setTab('upcoming')}>Upcoming</button>
+          <button type="button" className={tab === 'past' ? 'sh-tab active' : 'sh-tab'} onClick={() => setTab('past')}>Past</button>
         </div>
 
         {loadError && <div className="warning-bar">Error: {loadError}</div>}
