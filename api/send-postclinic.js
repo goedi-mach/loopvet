@@ -1,140 +1,24 @@
 import { requireRole } from './_auth.js';
-import { chipRegisterUrl, emailFooter, emailHeader, fromAddress, loadOrg, orgTemplateVars, orgToday } from './_org.js';
+import {
+  buildTriggerBlock, emailHtml, evaluateConditions, fetchByIds, fill, isValidEmail,
+  loadTemplate, loadTriggers, logSendFailure, sbFetch, sbInsert, sendBatch,
+} from './_email.js';
+import { chipRegisterUrl, esc, fromAddress, loadOrg, orgTemplateVars, orgToday } from './_org.js';
 
-const SUPABASE_URL         = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const RESEND_API_KEY       = process.env.RESEND_API_KEY;
+// "Thanks for coming" email after a clinic, sent in batches from the Reminders page.
 // Sender, logo, links and footer come from the Settings page (see _org.js).
 
-const UUID_RE  = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// ─── SMALL HELPERS ─────────────────────────────────────────────
-// Anything that came from a client/pet record must be escaped before it goes into HTML.
-const esc = s => String(s ?? '')
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-
-// ─── SUPABASE HELPERS ──────────────────────────────────────────
-async function sbFetch(path) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: {
-      apikey:        SUPABASE_SERVICE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`
-    }
-  });
-  const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.message || `Database error (${res.status})`);
-  return data;
-}
-
-// Fetch rows where `column` is in a long list of ids, in chunks so the URL stays short.
-async function fetchByIds(table, column, ids, query) {
-  const out = [];
-  for (let i = 0; i < ids.length; i += 100) {
-    const chunk = ids.slice(i, i + 100);
-    const rows = await sbFetch(`${table}?${column}=in.(${chunk.join(',')})&${query}`);
-    out.push(...rows);
-  }
-  return out;
-}
-
-// ─── TEMPLATE VARIABLE SUBSTITUTION ───────────────────────────
-function fill(str, vars) {
-  return (str || '')
-    .replace(/{{(\w+)}}/g, (_, k) => vars[k] ?? '')
-    .replace(/\\n/g, '<br>');
-}
-
-// ─── LOAD TRIGGERS FOR AN EVENT TYPE ──────────────────────────
-async function loadTriggers(event) {
-  const rows = await sbFetch(
-    `triggers?event=eq.${encodeURIComponent(event)}&active=eq.true&order=created_at.asc`
-  );
-  return Array.isArray(rows) ? rows : [];
-}
-
-// ─── LOAD A SINGLE EMAIL TEMPLATE ─────────────────────────────
-async function loadTemplate(id) {
-  const rows = await sbFetch(`email_templates?id=eq.${encodeURIComponent(id)}&select=id,subject,body`);
-  return Array.isArray(rows) && rows[0] ? rows[0] : null;
-}
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ─── LOAD MAIN EMAIL TEMPLATES (subject + EN/ES body) ─────────
 async function getMainTemplates(prefix) {
   const ids = [`${prefix}_subject`, `${prefix}_en`, `${prefix}_es`];
   const map = {};
   await Promise.all(ids.map(async id => {
-    const rows = await sbFetch(`email_templates?id=eq.${id}&select=id,subject,body`);
-    if (Array.isArray(rows) && rows[0]) map[id] = rows[0];
+    const tpl = await loadTemplate(id);
+    if (tpl) map[id] = tpl;
   }));
   return map;
-}
-
-// ─── CONDITION EVALUATOR ───────────────────────────────────────
-// Supported conditions (all are optional; omitting one means "no restriction"):
-//   has_intact_pet     — true: client has any pet with altered = 'no' or 'unknown'
-//   has_microchip      — true: client has any pet with a microchip_number
-//   has_upcoming_due   — true: a pet's next due date falls before the next booster clinic
-//   zip                — array of ZIP strings: client's ZIP must be in the list
-//   clinic_type        — 'Vaccine Clinic' | 'Booster Clinic' (matches the event's clinicType)
-//   preferred_language — 'en' | 'es'
-function evaluateConditions(conditions, client, clientPets, clinicType, hasUpcomingDue) {
-  if (!conditions || Object.keys(conditions).length === 0) return true;
-
-  if ('has_intact_pet' in conditions && conditions.has_intact_pet === true) {
-    const hasIntact = clientPets.some(
-      p => p.altered === 'no' || p.altered === 'unknown'
-    );
-    if (!hasIntact) return false;
-  }
-
-  if ('has_microchip' in conditions && conditions.has_microchip === true) {
-    const hasChip = clientPets.some(p => !!p.microchip_number);
-    if (!hasChip) return false;
-  }
-
-  if ('has_upcoming_due' in conditions && conditions.has_upcoming_due === true) {
-    if (!hasUpcomingDue) return false;
-  }
-
-  if ('zip' in conditions && Array.isArray(conditions.zip)) {
-    const clientZip = (client.zip || '').trim();
-    if (!conditions.zip.includes(clientZip)) return false;
-  }
-
-  if ('clinic_type' in conditions) {
-    if (conditions.clinic_type !== clinicType) return false;
-  }
-
-  if ('preferred_language' in conditions) {
-    if (conditions.preferred_language !== client.preferred_language) return false;
-  }
-
-  return true;
-}
-
-// ─── BUILD TRIGGER BLOCK HTML ──────────────────────────────────
-// Each trigger renders an EN block and an ES block.
-// chip_links is a special variable computed per-client.
-function buildTriggerBlock(tplEn, tplEs, vars, includeChipList) {
-  if (!tplEn && !tplEs) return { en: '', es: '' };
-
-  const en = tplEn ? `
-    <hr style="margin:1.5rem 0;border:none;border-top:1px solid #e5e7eb;">
-    <p><strong>${fill(tplEn.subject, vars)}</strong></p>
-    <p>${fill(tplEn.body, vars)}</p>
-    ${includeChipList && vars.chip_links ? `<ul style="margin:0.5rem 0 0 1rem;">${vars.chip_links}</ul>` : ''}
-  ` : '';
-
-  const es = tplEs ? `
-    <hr style="margin:1.5rem 0;border:none;border-top:1px solid #e5e7eb;">
-    <p><strong>${fill(tplEs.subject, vars)}</strong></p>
-    <p>${fill(tplEs.body, vars)}</p>
-    ${includeChipList && vars.chip_links ? `<ul style="margin:0.5rem 0 0 1rem;">${vars.chip_links}</ul>` : ''}
-  ` : '';
-
-  return { en, es };
 }
 
 // ─── NEXT BOOSTER CLINIC ───────────────────────────────────────
@@ -189,32 +73,6 @@ function buildDueDates(pets, vaccinations, today) {
     en: `📅 <strong>Your pet's upcoming vaccine due dates:</strong><ul style="margin:0.5rem 0 0 1rem;">${enLines}</ul>`,
     es: `📅 <strong>Fechas próximas de vacunas de su mascota:</strong><ul style="margin:0.5rem 0 0 1rem;">${esLines}</ul>`,
   };
-}
-
-// ─── SEND EMAIL (BATCH) ────────────────────────────────────────
-async function sendBatch(items, from) {
-  const res = await fetch('https://api.resend.com/emails/batch', {
-    method: 'POST',
-    headers: {
-      Authorization:  `Bearer ${RESEND_API_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(items.map(item => ({
-      from,
-      to:      item.to,
-      subject: item.subject,
-      html:    item.html,
-      tags:    item.tags,
-    })))
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || `Resend batch error (${res.status})`);
-  }
-
-  const { data } = await res.json();
-  return (data || []).map(d => d.id);
 }
 
 // ─── MAIN HANDLER ─────────────────────────────────────────────
@@ -344,7 +202,7 @@ export default async function handler(req, res) {
     const sendQueue = [];
 
     for (const client of clients) {
-      if (!client.email || !EMAIL_RE.test(client.email.trim())) { skipped++; continue; }
+      if (!isValidEmail(client.email)) { skipped++; continue; }
 
       const rawFirstName = (client.name || 'there').split(' ')[0];
       const firstName    = esc(rawFirstName);
@@ -392,7 +250,7 @@ export default async function handler(req, res) {
       const firedTriggerIds = [];
 
       for (const trigger of triggers) {
-        if (!evaluateConditions(trigger.conditions, client, clientPets, clinicType, hasUpcomingDue)) continue;
+        if (!evaluateConditions(trigger.conditions, client, clientPets, { clinicType, hasUpcomingDue })) continue;
         firedTriggerIds.push(trigger.id);
 
         const tplEn = triggerTemplates[trigger.template_en];
@@ -412,26 +270,9 @@ export default async function handler(req, res) {
       const subject   = fill(tpl[`${prefix}_subject`]?.subject, { ...baseVars, owner_name: rawFirstName, org_name: org.org_name })
         .replace(/[\r\n]+/g, ' ');
 
-      const html = `
-<!DOCTYPE html>
-<html>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:1.5rem;color:#1a1a2e;">
-  ${emailHeader(org)}
-
-  <h2 style="color:${org.primary_color};">${enHeading}</h2>
-  <p style="white-space:pre-line;">${enBody}</p>
-  ${extraBlocksEn}
-
-  <hr style="border:none;border-top:2px solid #dce6f9;margin:1.5rem 0;">
-
-  <h2 style="color:${org.primary_color};">${esHeading}</h2>
-  <p style="white-space:pre-line;">${esBody}</p>
-  ${extraBlocksEs}
-
-  <hr style="border:none;border-top:1px solid #e5e7eb;margin:1.5rem 0;">
-  ${emailFooter(org)}
-</body>
-</html>`;
+      const html = emailHtml(org,
+        { heading: enHeading, body: enBody, extra: extraBlocksEn },
+        { heading: esHeading, body: esBody, extra: extraBlocksEs });
 
       if (preview) {
         const sortedIds  = [...firedTriggerIds].sort();
@@ -479,21 +320,12 @@ export default async function handler(req, res) {
           // Record who was emailed. If a log write fails, count it so staff are warned
           // (a re-run could email that person again).
           const logged = await Promise.all(chunk.map((item, idx) =>
-            fetch(`${SUPABASE_URL}/rest/v1/postclinic_email_log`, {
-              method: 'POST',
-              headers: {
-                apikey:         SUPABASE_SERVICE_KEY,
-                Authorization:  `Bearer ${SUPABASE_SERVICE_KEY}`,
-                'Content-Type': 'application/json',
-                Prefer:         'resolution=ignore-duplicates'
-              },
-              body: JSON.stringify({
-                client_id:       item.client.id,
-                event_date:      eventDate,
-                clinic_type:     clinicType,
-                resend_email_id: resendIds[idx] || null,
-              })
-            }).then(r => r.ok).catch(() => false)
+            sbInsert('postclinic_email_log', {
+              client_id:       item.client.id,
+              event_date:      eventDate,
+              clinic_type:     clinicType,
+              resend_email_id: resendIds[idx] || null,
+            }, { ignoreDuplicates: true })
           ));
           const failedLogs = logged.filter(ok => !ok).length;
           if (failedLogs) {
@@ -506,24 +338,14 @@ export default async function handler(req, res) {
           for (const item of chunk) {
             failedEmails.push({ name: item.client.name, email: item.client.email, error: batchErr.message });
           }
-          await Promise.all(chunk.map(item =>
-            fetch(`${SUPABASE_URL}/rest/v1/email_send_failures`, {
-              method: 'POST',
-              headers: {
-                apikey:         SUPABASE_SERVICE_KEY,
-                Authorization:  `Bearer ${SUPABASE_SERVICE_KEY}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                client_id:   item.client.id,
-                email:       item.client.email,
-                context:     prefix,
-                event_date:  eventDate,
-                clinic_type: clinicType,
-                error:       batchErr.message,
-              })
-            }).catch(() => {})
-          ));
+          await Promise.all(chunk.map(item => logSendFailure({
+            client_id:   item.client.id,
+            email:       item.client.email,
+            context:     prefix,
+            event_date:  eventDate,
+            clinic_type: clinicType,
+            error:       batchErr.message,
+          })));
         }
       }
     }

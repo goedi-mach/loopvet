@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Open-source clinic management web app for community vaccine clinics: registration, vaccine logging, rabies certificates, reminders and reporting.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run --dir api"
   },
   "repository": {
     "type": "git",
@@ -19,5 +19,8 @@
   "homepage": "https://goedi-mach.github.io/loopvet/",
   "dependencies": {
     "svix": "^1.96.1"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }
