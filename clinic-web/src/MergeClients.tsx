@@ -157,7 +157,7 @@ export default function MergeClients() {
       <ClinicNav active="merge" />
       <div className="records-main">
         <div className="page-title">🔀 Merge Duplicate Clients</div>
-        <div className="bc-sub" style={{ marginBottom: '1.25rem' }}>
+        <div className="bc-sub mc-intro">
           Find two duplicate client records, choose which data to keep field-by-field, then merge them into one.
         </div>
 
@@ -182,8 +182,8 @@ export default function MergeClients() {
             <div className="card-header"><span>🔍 Search for Clients</span></div>
             <div className="card-body">
               <p className="field-note">
-                Search by name, phone, or email. Select one client as <strong style={{ color: 'var(--navy)' }}>Client A</strong> (kept) and one as{' '}
-                <strong style={{ color: 'var(--coral-dark, #d96b62)' }}>Client B</strong> (deleted after merging).
+                Search by name, phone, or email. Select one client as <strong className="mc-a">Client A</strong> (kept) and one as{' '}
+                <strong className="mc-b">Client B</strong> (deleted after merging).
               </p>
               <form className="mc-search" onSubmit={search}>
                 <input type="text" value={query} placeholder="Name, phone, or email…" onChange={(e) => setQuery(e.target.value)} />
@@ -199,7 +199,7 @@ export default function MergeClients() {
                   const isB = b?.id === c.id
                   return (
                     <div key={c.id} className={`mc-result${isA ? ' sel-a' : ''}${isB ? ' sel-b' : ''}`}>
-                      <div style={{ minWidth: 0 }}>
+                      <div className="mc-shrink">
                         <div className="mc-result-name">
                           {c.name || '—'}
                           {isA && <span className="mc-badge a">A</span>}
@@ -264,7 +264,7 @@ export default function MergeClients() {
                 <table className="mc-table">
                   <thead>
                     <tr>
-                      <th style={{ width: 110 }}>Field</th>
+                      <th className="mc-field-col">Field</th>
                       <th className="a">🔵 Client A <em>({a.name})</em></th>
                       <th className="b">🔴 Client B <em>({b.name})</em></th>
                       <th className="r">✅ Result</th>
@@ -333,8 +333,8 @@ export default function MergeClients() {
               {msg && <div className="warning-bar">{msg}</div>}
 
               <div className="mc-footer">
-                <div className="bc-sub" style={{ maxWidth: 520 }}>
-                  <strong style={{ color: 'var(--coral-dark, #d96b62)' }}>What happens when you merge:</strong> Client A's record is
+                <div className="bc-sub mc-explain">
+                  <strong className="mc-b">What happens when you merge:</strong> Client A's record is
                   updated with your chosen fields. Everything attached to Client B (pets, documents, email history) moves to Client A,
                   and Client B is permanently deleted. It all happens at once, so a failure changes nothing.
                 </div>
@@ -350,11 +350,11 @@ export default function MergeClients() {
         {step === 3 && a && (
           <div className="card">
             <div className="card-body mc-success">
-              <div style={{ fontSize: '3rem' }}>✅</div>
+              <div className="mc-done-icon">✅</div>
               <div className="mc-success-title">Clients merged successfully!</div>
-              <div className="bc-sub" style={{ margin: '0.5rem 0 1.5rem', fontSize: '0.9rem' }}>{doneMsg}</div>
-              <div className="mc-row" style={{ justifyContent: 'center' }}>
-                <Link to={`/client/${a.id}`} className="btn-primary" style={{ textDecoration: 'none' }}>View merged client →</Link>
+              <div className="bc-sub mc-done-msg">{doneMsg}</div>
+              <div className="mc-row mc-centered">
+                <Link to={`/client/${a.id}`} className="btn-primary mc-link">View merged client →</Link>
                 <button type="button" className="btn-outline" onClick={reset}>Merge another</button>
               </div>
             </div>
@@ -366,12 +366,12 @@ export default function MergeClients() {
         <div className="sh-modal-overlay">
           <div className="sh-modal">
             <div className="sh-modal-title">⚠️ Confirm merge</div>
-            <p style={{ fontSize: '0.9rem', lineHeight: 1.6 }}>You're about to merge these two clients into one:</p>
-            <ul style={{ margin: '0.5rem 0 0.75rem 1.1rem', fontSize: '0.9rem', lineHeight: 1.6 }}>
+            <p className="mc-confirm-text">You're about to merge these two clients into one:</p>
+            <ul className="mc-confirm-list">
               <li><strong>{a.name}</strong> (Client A: record will be updated)</li>
               <li><strong>{b.name}</strong> (Client B: will be permanently deleted)</li>
             </ul>
-            <p style={{ fontSize: '0.9rem' }}>
+            <p className="mc-confirm-note">
               All of Client B's pets ({petsB.length}), documents and email history move to the merged record. This cannot be undone.
             </p>
             <div className="sh-modal-actions">

@@ -17,3 +17,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body { font-family: 'Nunito Sans', sans-serif; color: var(--text); }
+/* Small shared helpers */
+.nowrap { white-space: nowrap; }
+.uppercase { text-transform: uppercase; }
+.text-muted { color: var(--text-muted); }

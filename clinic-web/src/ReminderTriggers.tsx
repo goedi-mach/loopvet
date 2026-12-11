@@ -59,9 +59,9 @@ async function upsertTemplate(id: string, subject: string, body: string) {
   if (out && out.length) return;
   try {
     await sbPost('email_templates', { id, subject, body, updated_at: now });
-  } catch (e: any) {
+  } catch (e) {
     throw new Error(
-      `Could not create template "${id}": ${e.message || e}. If this mentions row-level security, the database needs the optional policy migration (see the stage 3 notes).`
+      `Could not create template "${id}": ${errText(e, String(e))}. If this mentions row-level security, the database needs the optional policy migration (see the stage 3 notes).`
     );
   }
 }
@@ -122,8 +122,8 @@ export default function ReminderTriggers() {
           ? { type: 'info', text: `No template found for: ${missing.join(', ')}. Fill in the content below and it will be created on save.` }
           : null
       );
-    } catch (e: any) {
-      setModalMsg({ type: 'error', text: 'Could not load templates: ' + (e.message || e) });
+    } catch (e) {
+      setModalMsg({ type: 'error', text: 'Could not load templates: ' + errText(e, String(e)) });
     }
   }
 
@@ -227,8 +227,8 @@ export default function ReminderTriggers() {
       setOpen(false);
       setToggleErr('');
       await load();
-    } catch (e: any) {
-      fail(e.message || String(e));
+    } catch (e) {
+      fail(errText(e, String(e)));
     } finally {
       setSaving(false);
     }

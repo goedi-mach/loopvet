@@ -74,7 +74,7 @@ export default function DeferVaccines({ pet, refreshKey = 0, onSaved }: Props) {
       </div>
       {open && (
         <div className="card-body">
-          <p className="field-note" style={{ marginTop: 0, marginBottom: '0.85rem' }}>
+          <p className="field-note panel-intro">
             Check any vaccines the vet wants to give <strong>{pet.name}</strong> at the next clinic.
             They'll show at the top of Vaccine History next visit, and clear on their own once logged.
           </p>

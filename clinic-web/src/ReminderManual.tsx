@@ -110,8 +110,8 @@ export default function ReminderManual() {
           : { type: 'success', text: `✓ ${label} reminder sent for ${petName}.` }
       );
       setRefresh(n => n + 1);
-    } catch (e: any) {
-      setMsg({ type: 'error', text: 'Error: ' + (e.message || e) });
+    } catch (e) {
+      setMsg({ type: 'error', text: 'Error: ' + errText(e, String(e)) });
     } finally {
       setSendingId(null);
     }

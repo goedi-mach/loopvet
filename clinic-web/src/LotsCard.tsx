@@ -274,7 +274,7 @@ export default function LotsCard() {
                 type="text"
                 value={form.maker}
                 placeholder="e.g. MER, ELA"
-                style={{ textTransform: 'uppercase' }}
+                className="uppercase"
                 onChange={(e) => setForm({ ...form, maker: e.target.value })}
               />
             </div>

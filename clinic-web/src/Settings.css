@@ -1,0 +1,59 @@
+/* Settings page: organization, vets, vaccine types, ZIP data (OrgSettings, VaccineTypesSettings, ZipDataSettings).
+   Selectors start with .intake so they outrank the general .intake form rules. */
+
+/* Grey explanation text */
+.intake p.settings-hint { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.75rem; }
+.intake p.settings-note { color: var(--text-muted); font-size: 0.85rem; }
+.intake p.settings-fineprint { color: var(--text-muted); font-size: 0.8rem; margin-top: 0.4rem; }
+.intake div.settings-key { color: var(--text-muted); font-size: 0.75rem; }
+.intake p.settings-text { font-size: 0.9rem; }
+
+/* Logo and home-page picture */
+.intake img.settings-image { max-width: 240px; margin: 0.25rem 0 0.5rem; }
+.intake img.settings-image.logo { max-height: 80px; }
+.intake img.settings-image.hero { max-height: 120px; object-fit: contain; }
+.intake div.settings-paw { width: 120px; margin: 0.25rem 0 0.5rem; }
+.intake button.settings-undo { margin-top: 0.5rem; }
+.intake button.settings-linkbtn { margin-top: 0.35rem; text-align: left; }
+.intake input.settings-upload { margin-top: 0.35rem; }
+
+/* Waiver wording: English/Spanish switch and the text box */
+.intake div.settings-tabs { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+.intake button.settings-tab { padding: 0.35rem 1rem; font-size: 0.85rem; margin-top: 0; }
+.intake textarea.settings-waiver {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.intake button.settings-save,
+.intake form.settings-add-form { margin-top: 1rem; }
+
+/* Vets */
+.intake img.vet-signature { max-height: 32px; max-width: 140px; display: block; margin-bottom: 4px; }
+.intake label.vet-signature-label { display: block; margin-top: 0.35rem; font-size: 0.8rem; color: var(--text-muted); }
+.intake input.vet-signature-input { display: block; margin-top: 0.2rem; }
+
+/* Vaccine types */
+.intake div.durations-modal { max-width: 600px; }
+.intake div.durations-row { flex-wrap: wrap; }
+.intake input.durations-amount { max-width: 80px; }
+.intake div.durations-error { margin-top: 0.75rem; }
+.intake div.durations-summary { margin-bottom: 0.75rem; }
+.intake input.order-input { max-width: 70px; }
+.intake label.species-option { display: block; }
+.intake label.species-choice { margin-right: 1rem; }
+
+/* ZIP data */
+.intake div.settings-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.intake div.settings-buttons { display: flex; gap: 0.5rem; }
+.intake label.file-button { cursor: pointer; }
+.intake input.file-input-hidden { display: none; }
+.intake div.zip-preview { margin-top: 1rem; }
+.intake ul.zip-problems { margin: 0.5rem 0; padding-left: 1.5rem; }

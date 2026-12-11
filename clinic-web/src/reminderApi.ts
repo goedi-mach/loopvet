@@ -1,18 +1,14 @@
 import { authHeaders } from './lib/api';
 
 // POST to our own /api routes, always with the signed-in user's token.
-export async function apiPost<T = any>(path: string, body: unknown): Promise<T> {
-  const h: any = await authHeaders();
-  const auth: string = h?.Authorization || h?.authorization || '';
-  if (!auth) throw new Error('You are not signed in. Please sign in again.');
-
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    headers: { 'Content-Type': 'application/json', Authorization: authHeaders().Authorization },
     body: JSON.stringify(body),
   });
 
-  let data: any = null;
+  let data: { error?: string } | null = null;
   try {
     data = await res.json();
   } catch {

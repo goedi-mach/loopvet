@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { sbGet, sbPatch } from './lib/api';
+import { errText, sbGet, sbPatch } from './lib/api';
 
 type Row = { id: string; subject: string; body: string };
 
@@ -95,8 +95,8 @@ export default function ReminderTemplates() {
         data.forEach(r => (map[r.id] = r));
         setRows(map);
         setEdits(JSON.parse(JSON.stringify(map)));
-      } catch (e: any) {
-        setLoadErr(e.message || 'Could not load templates');
+      } catch (e) {
+        setLoadErr(errText(e, 'Could not load templates'));
       } finally {
         setLoading(false);
       }
@@ -171,8 +171,8 @@ export default function ReminderTemplates() {
           [tpl.key]: { type: 'success', text: toSave.length ? '✓ Templates saved.' : 'No changes to save.' },
         }));
       }
-    } catch (e: any) {
-      setMsg(m => ({ ...m, [tpl.key]: { type: 'error', text: 'Error saving: ' + (e.message || e) } }));
+    } catch (e) {
+      setMsg(m => ({ ...m, [tpl.key]: { type: 'error', text: 'Error saving: ' + errText(e, String(e)) } }));
     } finally {
       setSaving(false);
     }

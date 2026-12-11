@@ -9,7 +9,6 @@ interface Msg {
   text: string
 }
 
-const muted = { color: 'var(--text-muted)' }
 
 // Settings → Reports: the ZIP code figures shown under "Show demographics" on Reports
 export default function ZipDataSettings() {
@@ -69,13 +68,13 @@ export default function ZipDataSettings() {
       {msg && <div className={msg.type === 'error' ? 'warning-bar' : 'sh-success'}>{msg.text}</div>}
       <div className="card">
         <div className="card-body">
-          <p style={{ ...muted, fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+          <p className="settings-hint">
             Income and population figures for the ZIP codes you serve. Reports shows them next to your client counts
             under “Show demographics”, with a need level (🔴 High = median income under $50k or poverty over 20%,
             🟡 Med = under $75k or over 12%). A good source is the US Census Bureau&apos;s American Community Survey
             (5-year estimates).
           </p>
-          <p style={{ ...muted, fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+          <p className="settings-hint">
             Upload a CSV with these columns, in this order: <code>zip</code>, <code>med_income</code> (dollars),{' '}
             <code>pct_poverty</code>, <code>pct_hispanic</code>, <code>pct_black</code> (percentages, 0–100). The
             easiest start is to download the current data, edit it in a spreadsheet and upload it again. The upload
@@ -85,36 +84,36 @@ export default function ZipDataSettings() {
           {loadError && <div className="warning-bar">Error: {loadError}</div>}
           {!current && !loadError && <div className="state-msg">Loading ZIP data…</div>}
           {current && (
-            <p style={{ fontSize: '0.9rem' }}>
+            <p className="settings-text">
               <strong>{current.length}</strong> ZIP code{current.length !== 1 ? 's' : ''} on file.
             </p>
           )}
 
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="settings-actions">
             <button type="button" className="btn-outline" onClick={download} disabled={!current}>
               {current && current.length ? 'Download current data (CSV)' : 'Download empty template (CSV)'}
             </button>
-            <label className="btn-outline" style={{ cursor: 'pointer' }}>
+            <label className="btn-outline file-button">
               Upload CSV…
-              <input type="file" accept=".csv,text/csv" onChange={pickFile} style={{ display: 'none' }} />
+              <input type="file" accept=".csv,text/csv" onChange={pickFile} className="file-input-hidden" />
             </label>
           </div>
 
           {pending && (
-            <div style={{ marginTop: '1rem' }}>
-              <p style={{ fontSize: '0.9rem' }}>
+            <div className="zip-preview">
+              <p className="settings-text">
                 <strong>{pending.name}</strong>: {pending.rows.length} ZIP code{pending.rows.length !== 1 ? 's' : ''} ready
                 {pending.errors.length > 0 && `, ${pending.errors.length} line${pending.errors.length !== 1 ? 's' : ''} skipped`}.
               </p>
               {pending.errors.length > 0 && (
-                <ul className="warning-bar" style={{ margin: '0.5rem 0', paddingLeft: '1.5rem' }}>
+                <ul className="warning-bar zip-problems">
                   {pending.errors.slice(0, 10).map((e) => (
                     <li key={e}>{e}</li>
                   ))}
                   {pending.errors.length > 10 && <li>…and {pending.errors.length - 10} more</li>}
                 </ul>
               )}
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div className="settings-buttons">
                 <button type="button" className="btn-primary" onClick={replaceAll} disabled={saving || pending.rows.length === 0}>
                   {saving ? 'Saving…' : `Replace ZIP data with these ${pending.rows.length}`}
                 </button>

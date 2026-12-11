@@ -227,7 +227,7 @@ export default function Registration() {
                 <input value={client.city} placeholder="Springfield" autoComplete="address-level2" onChange={(e) => setC('city', e.target.value)} />
               </Field>
               <Field en="State" es="Estado">
-                <input value={client.state} placeholder="ST" maxLength={2} style={{ textTransform: 'uppercase' }} autoComplete="address-level1" onChange={(e) => setC('state', e.target.value)} />
+                <input value={client.state} placeholder="ST" maxLength={2} className="uppercase" autoComplete="address-level1" onChange={(e) => setC('state', e.target.value)} />
               </Field>
               <Field en="ZIP Code" es="Código Postal">
                 <input value={client.zip} placeholder="12345" maxLength={10} autoComplete="postal-code" onChange={(e) => setC('zip', e.target.value)} />
