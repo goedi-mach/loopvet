@@ -65,15 +65,12 @@ export default function DeferVaccines({ pet, refreshKey = 0, onSaved }: Props) {
   }
 
   return (
-    <div className="card">
-      <div className="card-header">
-        <button type="button" className="section-toggle" onClick={() => setOpen(!open)}>
-          <span>⏭ Give at Next Clinic</span>
-          <span className={open ? 'toggle-icon open' : 'toggle-icon'}>▼</span>
-        </button>
-      </div>
+    <div className="defer-inline">
+      <button type="button" className="btn-outline" onClick={() => setOpen(!open)}>
+        {open ? 'Close next-clinic flags' : '⏭ Give at next clinic…'}
+      </button>
       {open && (
-        <div className="card-body">
+        <div className="defer-panel">
           <p className="field-note panel-intro">
             Check any vaccines the vet wants to give <strong>{pet.name}</strong> at the next clinic.
             They'll show at the top of Vaccine History next visit, and clear on their own once logged.

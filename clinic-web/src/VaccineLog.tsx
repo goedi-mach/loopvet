@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { useLoad } from './hooks/useLoad'
 import { sbGet, sbPost } from './lib/api'
 import { todayStr } from './lib/dates'
@@ -11,6 +11,7 @@ interface Props {
   pet: Pet
   client: Client
   onLogged: () => Promise<void> | void
+  footer?: ReactNode
 }
 
 // What's being typed for the next vaccine. Indexes are into the option lists, '' = nothing picked.
@@ -25,7 +26,7 @@ interface Entry {
   dose: string
 }
 
-export default function VaccineLog({ pet, client, onLogged }: Props) {
+export default function VaccineLog({ pet, client, onLogged, footer }: Props) {
   const [entry, setEntry] = useState<Entry>(() => ({
     vaxIdx: '',
     durIdx: '',
@@ -259,6 +260,7 @@ export default function VaccineLog({ pet, client, onLogged }: Props) {
             </button>
           </div>
           {lastRabies && <CertActions record={lastRabies} pet={pet} client={client} />}
+          {footer}
         </div>
       )}
     </div>

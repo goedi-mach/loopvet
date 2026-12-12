@@ -7,21 +7,18 @@ interface Props {
   onChanged: () => Promise<void> | void
 }
 
+// Compact microchip control that sits right under the pet header.
+// Shows a badge when a chip is on file, or a "+ Microchip" button that opens a one-line form.
 export default function MicrochipLog({ pet, onChanged }: Props) {
-  const [open, setOpen] = useState(true)
-  const [editing, setEditing] = useState(false)
-  const [implanted, setImplanted] = useState<boolean | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
   const [number, setNumber] = useState('')
   const [msg, setMsg] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const locked = !!pet.microchip_number && !editing
-
-  function startEdit() {
+  function openForm() {
     setNumber(pet.microchip_number || '')
-    setImplanted(true)
-    setEditing(true)
     setMsg(null)
+    setFormOpen(true)
   }
 
   async function save() {
@@ -36,8 +33,7 @@ export default function MicrochipLog({ pet, onChanged }: Props) {
       const rows = await sbPatch(`pets?id=eq.${pet.id}`, { microchipped: 'yes', microchip_number: n })
       if (!rows.length) throw new Error('Save was not allowed')
       setMsg({ type: 'success', text: `Microchip ${n} saved for ${pet.name}!` })
-      setEditing(false)
-      setImplanted(null)
+      setFormOpen(false)
       setNumber('')
       await onChanged()
     } catch (err) {
@@ -48,73 +44,36 @@ export default function MicrochipLog({ pet, onChanged }: Props) {
   }
 
   return (
-    <div className="card">
-      <div className="card-header">
-        <button type="button" className="section-toggle" onClick={() => setOpen(!open)}>
-          <span>🔖 Log Microchip</span>
-          <span className={open ? 'toggle-icon open' : 'toggle-icon'}>▼</span>
-        </button>
-      </div>
-      {open && (
-        <div className="card-body">
-          <p className="field-note panel-intro">
-            Logging for: <strong>{pet.name}</strong>
-          </p>
-          {msg && <div className={`msg ${msg.type}`}>{msg.text}</div>}
-
-          {locked ? (
-            <div className="chip-locked">
-              <div>
-                <div className="chip-locked-title">🔖 Microchip logged</div>
-                <div className="chip-locked-number">{pet.microchip_number}</div>
-              </div>
-              <button type="button" className="pill-btn" onClick={startEdit}>✏️ Edit</button>
-            </div>
-          ) : (
-            <>
-              <p className="field-note panel-question">Was a microchip implanted today?</p>
-              <div className="chip-choice">
-                <button
-                  type="button"
-                  className={implanted === true ? 'btn-primary btn-small' : 'btn-outline'}
-                  onClick={() => setImplanted(true)}
-                >
-                  Yes
-                </button>
-                <button
-                  type="button"
-                  className={implanted === false ? 'btn-primary btn-small' : 'btn-outline'}
-                  onClick={() => setImplanted(false)}
-                >
-                  No
-                </button>
-              </div>
-              {implanted === true && (
-                <>
-                  <div className="form-field">
-                    <label>Microchip Number *</label>
-                    <input
-                      value={number}
-                      inputMode="numeric"
-                      maxLength={15}
-                      placeholder="985112345678901"
-                      onChange={(e) => setNumber(e.target.value.replace(/\D/g, ''))}
-                    />
-                  </div>
-                  <div className="form-actions">
-                    <button type="button" className="btn-primary" disabled={saving} onClick={save}>
-                      {saving ? 'Saving…' : 'Save Microchip'}
-                    </button>
-                    {editing && (
-                      <button type="button" className="btn-link" onClick={() => { setEditing(false); setImplanted(null) }}>
-                        Cancel
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </>
-          )}
+    <div className="pet-tool">
+      {msg && <div className={`msg ${msg.type}`}>{msg.text}</div>}
+      {formOpen ? (
+        <div className="pet-tool-form">
+          <div className="form-field">
+            <label>Microchip Number *</label>
+            <input
+              autoFocus
+              value={number}
+              inputMode="numeric"
+              maxLength={15}
+              placeholder="985112345678901"
+              onChange={(e) => setNumber(e.target.value.replace(/\D/g, ''))}
+            />
+          </div>
+          <div className="form-actions">
+            <button type="button" className="btn-primary btn-small" disabled={saving} onClick={save}>
+              {saving ? 'Saving…' : 'Save Microchip'}
+            </button>
+            <button type="button" className="btn-link" onClick={() => setFormOpen(false)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="pet-tool-row">
+          {pet.microchip_number && <span className="chip-badge">🔖 Chip {pet.microchip_number}</span>}
+          <button type="button" className="btn-outline" onClick={openForm}>
+            {pet.microchip_number ? '✏️ Edit microchip' : '+ Microchip'}
+          </button>
         </div>
       )}
     </div>

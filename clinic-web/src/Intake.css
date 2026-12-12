@@ -724,3 +724,42 @@
 /* User management */
 .intake div.um-load-error { margin: 1rem; }
 .intake button.um-resend { margin-left: 0.4rem; }
+/* Compact pet action bar (microchip + print) */
+.intake .pet-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.25rem; background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1.25rem; margin-bottom: 1.25rem; }
+.intake .pet-tool { flex: 1 1 280px; }
+.intake .pet-tool .msg { margin: 0 0 0.5rem; }
+.intake .pet-tool-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.intake .chip-badge { font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--green-light); color: #1f6b47; }
+.intake .pet-tool-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
+.intake .pet-tool-form .form-field { flex: 1 1 220px; margin: 0; }
+.intake .pet-print { font-size: 0.85rem; font-weight: 700; padding-top: 0.4rem; }
+.intake .pet-print a { color: var(--navy); }
+
+/* "Give at next clinic" inside the Log a Vaccine card */
+.intake .defer-inline { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.intake .defer-panel { margin-top: 0.9rem; background: var(--amber-light); border: 1.5px solid var(--amber); border-radius: 10px; padding: 1rem; }
+/* Pet tabs (shown once a pet is selected) */
+.intake .pet-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+.intake .pet-tab { font-family: inherit; font-size: 0.9rem; font-weight: 700; min-height: 40px; padding: 0.45rem 1rem; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; color: var(--navy); cursor: pointer; }
+.intake .pet-tab:hover { border-color: var(--navy); }
+.intake .pet-tab.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+.intake .pet-tab.ghost { background: none; border-style: dashed; color: var(--text-muted); }
+.intake .pet-tab-species { font-weight: 400; text-transform: capitalize; }
+/* Merged History card: one group per date */
+.intake .history-groups { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+.intake .history-group { border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+.intake .history-group-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 0.9rem; background: #fff; color: var(--navy-dark); font-size: 0.9rem; }
+.intake .history-group.clinic .history-group-head,
+.intake .history-group.outside .history-group-head { border-bottom: 1.5px solid var(--border); }
+.intake .history-group-note { font-size: 0.82rem; }
+.intake .history-group.outside { border-style: dashed; border-color: var(--amber); }
+.intake .history-group.outside .history-group-head { background: var(--amber-light); color: #7a3a07; border-bottom-color: var(--amber); }
+.intake .history-group.empty .history-group-head { background: #fafbff; color: var(--text-muted); }
+/* "What's due" card above Log vaccines, and due counts on pet tabs */
+.intake .due-card .card-body { padding: 1rem 1.25rem; }
+.intake .due-card-title { font-weight: 800; color: var(--navy); margin-bottom: 0.5rem; }
+.intake .due-card .due-results { margin-top: 0; }
+.intake .pet-tab-due { margin-left: 0.4rem; font-size: 0.72rem; font-weight: 800; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--amber-light); color: #92400e; }
+.intake .pet-tab.active .pet-tab-due { background: #fff; }
+.intake .pet-tab-ok { color: var(--green); }
+.intake .pet-tab.active .pet-tab-ok { color: #fff; }

@@ -1,10 +1,12 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useLoad } from './hooks/useLoad'
 import { sbDelete, sbGet, sbPatch, sbPost } from './lib/api'
 import { emptyPet, formToPayload, petToForm, type PetFormValues } from './lib/petForm'
 import PetForm from './PetForm'
 import type { Pet } from './types'
 import VaccineHistory from './VaccineHistory'
+import { useDueForPets } from './hooks/useDueForPets'
+import { needsAttention } from './lib/due'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const REASON_LABEL: Record<string, string> = { transfer: 'Transferred', death: 'Deceased' }
@@ -13,9 +15,10 @@ interface Props {
   clientId: string
   allowDelete?: boolean
   renderSelected?: (pet: Pet, reload: () => Promise<void>) => ReactNode
+  onSelectionChange?: (petId: string | null) => void
 }
 
-export default function PetList({ clientId, allowDelete, renderSelected }: Props) {
+export default function PetList({ clientId, allowDelete, renderSelected, onSelectionChange }: Props) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editValues, setEditValues] = useState<PetFormValues>(emptyPet)
   const [showAdd, setShowAdd] = useState(false)
@@ -27,6 +30,11 @@ export default function PetList({ clientId, allowDelete, renderSelected }: Props
   const [reason, setReason] = useState('')
   const [reasonNote, setReasonNote] = useState('')
   const [archiveMsg, setArchiveMsg] = useState('')
+
+  // Let the parent know which pet is open (ClientDetail hides Attendance while one is)
+  useEffect(() => {
+    onSelectionChange?.(selectedPetId)
+  }, [selectedPetId, onSelectionChange])
 
   const { data: pets, error: loadError, reload: load } = useLoad(
     useCallback(() => sbGet<Pet[]>(`pets?client_id=eq.${clientId}&order=name.asc`), [clientId]),
@@ -122,6 +130,8 @@ export default function PetList({ clientId, allowDelete, renderSelected }: Props
   }
 
   const selectedPet = pets?.find((p) => p.id === selectedPetId) || null
+  // Due counts for the tabs; reloads when you switch pets so the counts stay current
+  const due = useDueForPets(pets, selectedPetId)
 
   return (
     <>
@@ -154,7 +164,34 @@ export default function PetList({ clientId, allowDelete, renderSelected }: Props
           {!pets && !loadError && <div className="empty-state">Loading…</div>}
           {pets && pets.length === 0 && <div className="empty-state">No pets on record yet.</div>}
 
-          {pets?.map((p) =>
+                    {selectedPetId && pets && pets.length > 1 && (
+            <div className="pet-tabs" role="tablist">
+              {pets.filter((p) => !p.archived).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={p.id === selectedPetId}
+                  className={p.id === selectedPetId ? 'pet-tab active' : 'pet-tab'}
+                  onClick={() => setSelectedPetId(p.id)}
+                >
+                  {p.name}
+                  {p.species && <span className="pet-tab-species"> · {p.species}</span>}
+                  {due?.[p.id] &&
+                    (needsAttention(due[p.id]) > 0 ? (
+                      <span className="pet-tab-due">{needsAttention(due[p.id])} due</span>
+                    ) : (
+                      <span className="pet-tab-ok"> ✓</span>
+                    ))}
+                </button>
+              ))}
+              <button type="button" className="pet-tab ghost" onClick={() => setSelectedPetId(null)}>
+                All pets
+              </button>
+            </div>
+          )}
+
+          {pets?.filter((p) => !selectedPetId || p.id === selectedPetId).map((p) =>
             editingId === p.id ? (
               <div key={p.id} className="pet-edit-box">
                 <div className="pet-edit-title">Edit {p.name}</div>

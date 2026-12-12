@@ -55,6 +55,7 @@ export default function ClientDetail({
   const [notesMsg, setNotesMsg] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const [openPetId, setOpenPetId] = useState<string | null>(null)
 
   // Close the ⋯ menu when clicking elsewhere
   useEffect(() => {
@@ -268,8 +269,9 @@ export default function ClientDetail({
         </div>
       </div>
 
-      <PetList clientId={client.id} allowDelete={allowDelete} renderSelected={renderPet} />
-      {showAttendance && <Attendance client={client} />}
+      <PetList clientId={client.id} allowDelete={allowDelete} renderSelected={renderPet} onSelectionChange={setOpenPetId} />
+      {/* With a pet open, its History card already shows the clinic visits */}
+      {showAttendance && !openPetId && <Attendance client={client} />}
       {showDocuments && <Documents clientId={client.id} />}
     </>
   )
