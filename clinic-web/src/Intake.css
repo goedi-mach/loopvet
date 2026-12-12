@@ -745,3 +745,13 @@
 .intake .pet-tab.active { background: var(--navy); border-color: var(--navy); color: #fff; }
 .intake .pet-tab.ghost { background: none; border-style: dashed; color: var(--text-muted); }
 .intake .pet-tab-species { font-weight: 400; text-transform: capitalize; }
+/* Merged History card: one group per date */
+.intake .history-groups { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+.intake .history-group { border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+.intake .history-group-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 0.9rem; background: #fff; color: var(--navy-dark); font-size: 0.9rem; }
+.intake .history-group.clinic .history-group-head,
+.intake .history-group.outside .history-group-head { border-bottom: 1.5px solid var(--border); }
+.intake .history-group-note { font-size: 0.82rem; }
+.intake .history-group.outside { border-style: dashed; border-color: var(--amber); }
+.intake .history-group.outside .history-group-head { background: var(--amber-light); color: #7a3a07; border-bottom-color: var(--amber); }
+.intake .history-group.empty .history-group-head { background: #fafbff; color: var(--text-muted); }

@@ -5,6 +5,7 @@ import { todayStr } from './lib/dates'
 import type { Client, Pet, Vaccination, VaccineDeferral } from './types'
 import ChangeHistory from './ChangeHistory'
 import { typesForSpecies, useVaccineTypes } from './lib/vaccines'
+import { downloadWaiver, loadVisits, type Visit } from './lib/visits'
 
 const DUE_GRACE_DAYS = 30
 
@@ -51,6 +52,25 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
   const [editing, setEditing] = useState<Vaccination | null>(null)
   const [edit, setEdit] = useState({ lot: '', tag: '', date: '', next: '' })
   const [editMsg, setEditMsg] = useState('')
+
+  // Clinic visits for this client (null = not loaded yet). Only loads when we know the client.
+  const [visits, setVisits] = useState<Visit[] | null>(null)
+  const [busyVisit, setBusyVisit] = useState('')
+
+  useEffect(() => {
+    if (!client) return
+    let cancelled = false
+    loadVisits(client)
+      .then((v) => {
+        if (!cancelled) setVisits(v)
+      })
+      .catch(() => {
+        if (!cancelled) setVisits([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [client])
 
   // Start collapsed, but open by itself when the vet flagged vaccines for this visit
   useEffect(() => {
@@ -101,6 +121,34 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
       alert(err instanceof Error ? err.message : 'Could not remove the flag')
     }
   }
+
+    async function getWaiver(v: Visit) {
+    if (!client) return
+    setBusyVisit(v.id)
+    try {
+      await downloadWaiver(v.id, client)
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Waiver PDF failed')
+    } finally {
+      setBusyVisit('')
+    }
+  }
+
+  // One group per date: every clinic visit, plus any date a vaccine was given outside a clinic.
+  // Vaccines sit under the clinic whose date matches date_given. Newest date first.
+  interface HistoryGroup { key: string; date: string | null; visit: Visit | null; rows: Vaccination[] }
+  const groupMap = new Map<string, HistoryGroup>()
+  for (const v of visits || []) {
+    const key = v.event_date || `visit-${v.id}`
+    if (!groupMap.has(key)) groupMap.set(key, { key, date: v.event_date, visit: v, rows: [] })
+  }
+  for (const r of records || []) {
+    const key = r.date_given || 'unknown'
+    const g = groupMap.get(key)
+    if (g) g.rows.push(r)
+    else groupMap.set(key, { key, date: r.date_given, visit: null, rows: [r] })
+  }
+  const groups = [...groupMap.values()].sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 
   function checkDue() {
     if (!records) return
@@ -184,7 +232,7 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
     <div className="card">
       <div className="card-header">
         <button type="button" className="section-toggle" onClick={() => setOpen(!open)}>
-          <span>📋 Vaccine History — {pet.name}</span>
+          <span>📋 History — {pet.name}</span>
           <span className={open ? 'toggle-icon open' : 'toggle-icon'}>▼</span>
         </button>
       </div>
@@ -245,45 +293,70 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
             </div>
           )}
 
-          {records && records.length > 0 && (
-            <div className="table-wrap">
-              <table className="vax-table">
-                <thead>
-                  <tr>
-                    <th>Vaccine</th>
-                    <th>Lot #</th>
-                    {editable && <th>Rabies Tag</th>}
-                    <th>Date Given</th>
-                    <th>Next Due</th>
-                    <th>Administered By</th>
-                    {editable && <th></th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {records.map((r) => (
-                    <tr key={r.id}>
-                      <td><strong>{r.vaccine_name}</strong></td>
-                      <td>{r.lot_number || '—'}</td>
-                      {editable && <td>{r.rabies_tag_number || r.serial_number || '—'}</td>}
-                      <td>{fmt(r.date_given)}</td>
-                      <td>{fmt(r.next_due)}</td>
-                      <td>{r.administered_by || '—'}</td>
-                      {editable && (
-                        <td className="row-actions">
-                          <button type="button" className="pill-btn" onClick={() => startEdit(r)}>✏️</button>{' '}
-                          <button type="button" className="pill-btn danger" onClick={() => remove(r)}>✕</button>
-                          {client && isRabies(r) && (
-                            <>{' '}<button type="button" className="pill-btn" onClick={() => downloadCert(r)}>⬇ cert</button></>
-                          )}
-                        </td>
+                    {records && groups.length > 0 && (
+            <div className="history-groups">
+              {groups.map((g) => {
+                const visit = g.visit
+                const kind = visit ? (g.rows.length ? 'clinic' : 'empty') : 'outside'
+                return (
+                  <div key={g.key} className={`history-group ${kind}`}>
+                    <div className="history-group-head">
+                      <div>
+                        <strong>{fmt(g.date)}</strong>{' '}
+                        <span className="history-group-note">
+                          {kind === 'clinic' && '· Clinic visit'}
+                          {kind === 'empty' && `· Clinic visit · Attended, no vaccines for ${pet.name}`}
+                          {kind === 'outside' && visits !== null && '· Outside clinic (no clinic visit on this date)'}
+                          {visit?.signed && ' · Waiver signed'}
+                        </span>
+                      </div>
+                      {visit?.signed && client && (
+                        <button type="button" className="pill-btn" disabled={busyVisit === visit.id} onClick={() => getWaiver(visit)}>
+                          {busyVisit === visit.id ? '⏳' : '⬇ Waiver'}
+                        </button>
                       )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                    </div>
+                    {g.rows.length > 0 && (
+                      <div className="table-wrap">
+                        <table className="vax-table">
+                          <thead>
+                            <tr>
+                              <th>Vaccine</th>
+                              <th>Lot #</th>
+                              {editable && <th>Rabies Tag</th>}
+                              <th>Next Due</th>
+                              <th>Administered By</th>
+                              {editable && <th></th>}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {g.rows.map((r) => (
+                              <tr key={r.id}>
+                                <td><strong>{r.vaccine_name}</strong></td>
+                                <td>{r.lot_number || '—'}</td>
+                                {editable && <td>{r.rabies_tag_number || r.serial_number || '—'}</td>}
+                                <td>{fmt(r.next_due)}</td>
+                                <td>{r.administered_by || '—'}</td>
+                                {editable && (
+                                  <td className="row-actions">
+                                    <button type="button" className="pill-btn" onClick={() => startEdit(r)}>✏️</button>{' '}
+                                    <button type="button" className="pill-btn danger" onClick={() => remove(r)}>✕</button>
+                                    {client && isRabies(r) && (
+                                      <>{' '}<button type="button" className="pill-btn" onClick={() => downloadCert(r)}>⬇ cert</button></>
+                                    )}
+                                  </td>
+                                )}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           )}
-
           {records && (
             <div className="due-wrap">
               <button type="button" className="btn-primary btn-small" onClick={checkDue}>🔍 What's Due?</button>

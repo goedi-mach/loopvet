@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useLoad } from './hooks/useLoad'
 import { sbDelete, sbGet, sbPatch, sbPost } from './lib/api'
 import { emptyPet, formToPayload, petToForm, type PetFormValues } from './lib/petForm'
@@ -13,9 +13,10 @@ interface Props {
   clientId: string
   allowDelete?: boolean
   renderSelected?: (pet: Pet, reload: () => Promise<void>) => ReactNode
+  onSelectionChange?: (petId: string | null) => void
 }
 
-export default function PetList({ clientId, allowDelete, renderSelected }: Props) {
+export default function PetList({ clientId, allowDelete, renderSelected, onSelectionChange }: Props) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editValues, setEditValues] = useState<PetFormValues>(emptyPet)
   const [showAdd, setShowAdd] = useState(false)
@@ -27,6 +28,11 @@ export default function PetList({ clientId, allowDelete, renderSelected }: Props
   const [reason, setReason] = useState('')
   const [reasonNote, setReasonNote] = useState('')
   const [archiveMsg, setArchiveMsg] = useState('')
+
+  // Let the parent know which pet is open (ClientDetail hides Attendance while one is)
+  useEffect(() => {
+    onSelectionChange?.(selectedPetId)
+  }, [selectedPetId, onSelectionChange])
 
   const { data: pets, error: loadError, reload: load } = useLoad(
     useCallback(() => sbGet<Pet[]>(`pets?client_id=eq.${clientId}&order=name.asc`), [clientId]),
