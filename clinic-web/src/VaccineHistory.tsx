@@ -4,27 +4,7 @@ import { buildRabiesCert, certFilename, saveCertFile } from './lib/rabiesCert'
 import { todayStr } from './lib/dates'
 import type { Client, Pet, Vaccination, VaccineDeferral } from './types'
 import ChangeHistory from './ChangeHistory'
-import { typesForSpecies, useVaccineTypes } from './lib/vaccines'
 import { downloadWaiver, loadVisits, type Visit } from './lib/visits'
-
-const DUE_GRACE_DAYS = 30
-
-interface DueRow {
-  base: string
-  tag: 'due-never' | 'due-now' | 'due-ok'
-  label: string
-}
-
-// Parse YYYY-MM-DD as a plain calendar date (no time-of-day, so no off-by-one)
-function dayNumber(iso: string) {
-  const [y, m, d] = iso.split('-').map(Number)
-  return Math.floor(Date.UTC(y, m - 1, d) / 86400000)
-}
-
-function todayNumber() {
-  const t = new Date()
-  return Math.floor(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 86400000)
-}
 
 function fmt(iso: string | null) {
   if (!iso) return '—'
@@ -43,10 +23,8 @@ interface Props {
 
 export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }: Props) {
   const [open, setOpen] = useState(false)
-  const vaccineTypes = useVaccineTypes()
   const [records, setRecords] = useState<Vaccination[] | null>(null)
   const [error, setError] = useState('')
-  const [due, setDue] = useState<DueRow[] | null>(null)
   const [deferrals, setDeferrals] = useState<VaccineDeferral[]>([])
   const [localKey, setLocalKey] = useState(0)
   const [editing, setEditing] = useState<Vaccination | null>(null)
@@ -72,10 +50,7 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
     }
   }, [client])
 
-  // Start collapsed, but open by itself when the vet flagged vaccines for this visit
-  useEffect(() => {
-    if (deferrals.length > 0) setOpen(true)
-  }, [deferrals.length])
+
 
   // Load (and reload after a log, edit, or delete)
   useEffect(() => {
@@ -101,7 +76,8 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
       .then((rows) => {
         if (cancelled) return
         setDeferrals(rows)
-        setDue(null)
+        // Start collapsed, but open by itself when the vet flagged vaccines for this visit
+        if (rows.length > 0) setOpen(true)
       })
       .catch(() => {
         if (!cancelled) setDeferrals([])
@@ -149,32 +125,6 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
     else groupMap.set(key, { key, date: r.date_given, visit: null, rows: [r] })
   }
   const groups = [...groupMap.values()].sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-
-  function checkDue() {
-    if (!records) return
-    // Every active vaccine for this species is checked
-    const required = typesForSpecies(vaccineTypes || [], pet.species || '').map((t) => t.label)
-    const today = todayNumber()
-    const rows: DueRow[] = required.map((base) => {
-      const flag = deferrals.find((d) => d.vaccine === base)
-      if (flag) return { base, tag: 'due-now', label: `⏭ Vet asked to give this visit (flagged ${fmt(flag.deferred_on)})` }
-      const latest = records.find((r) => (r.vaccine_name || '').startsWith(base))
-      if (!latest) return { base, tag: 'due-never', label: 'Never given — needs initial dose' }
-      if (!latest.next_due) {
-        return { base, tag: 'due-now', label: `Last given ${fmt(latest.date_given)} — no next-due date on record` }
-      }
-      const daysUntil = dayNumber(latest.next_due) - today
-      if (daysUntil <= DUE_GRACE_DAYS) {
-        return {
-          base,
-          tag: 'due-now',
-          label: daysUntil < 0 ? `Overdue since ${fmt(latest.next_due)}` : `Due now (due ${fmt(latest.next_due)})`,
-        }
-      }
-      return { base, tag: 'due-ok', label: `Not due until ${fmt(latest.next_due)}` }
-    })
-    setDue(rows)
-  }
 
   async function downloadCert(r: Vaccination) {
     if (!client) return
@@ -357,22 +307,7 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
               })}
             </div>
           )}
-          {records && (
-            <div className="due-wrap">
-              <button type="button" className="btn-primary btn-small" onClick={checkDue}>🔍 What's Due?</button>
-              {due && (
-                <div className="due-results">
-                  {due.map((r) => (
-                    <div key={r.base} className="due-row">
-                      <strong>{r.base}</strong>
-                      <span className={`due-tag ${r.tag}`}>{r.label}</span>
-                    </div>
-                  ))}
-                  {due.length === 0 && <div className="empty-state">No required vaccines defined for this species.</div>}
-                </div>
-                            )}
-            </div>
-          )}
+        
 
           {editable && <ChangeHistory petId={pet.id} refreshKey={refreshKey + localKey} />}
         </div>

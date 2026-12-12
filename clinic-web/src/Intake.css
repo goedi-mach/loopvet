@@ -755,3 +755,11 @@
 .intake .history-group.outside { border-style: dashed; border-color: var(--amber); }
 .intake .history-group.outside .history-group-head { background: var(--amber-light); color: #7a3a07; border-bottom-color: var(--amber); }
 .intake .history-group.empty .history-group-head { background: #fafbff; color: var(--text-muted); }
+/* "What's due" card above Log vaccines, and due counts on pet tabs */
+.intake .due-card .card-body { padding: 1rem 1.25rem; }
+.intake .due-card-title { font-weight: 800; color: var(--navy); margin-bottom: 0.5rem; }
+.intake .due-card .due-results { margin-top: 0; }
+.intake .pet-tab-due { margin-left: 0.4rem; font-size: 0.72rem; font-weight: 800; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--amber-light); color: #92400e; }
+.intake .pet-tab.active .pet-tab-due { background: #fff; }
+.intake .pet-tab-ok { color: var(--green); }
+.intake .pet-tab.active .pet-tab-ok { color: #fff; }

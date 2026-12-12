@@ -5,6 +5,8 @@ import { emptyPet, formToPayload, petToForm, type PetFormValues } from './lib/pe
 import PetForm from './PetForm'
 import type { Pet } from './types'
 import VaccineHistory from './VaccineHistory'
+import { useDueForPets } from './hooks/useDueForPets'
+import { needsAttention } from './lib/due'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const REASON_LABEL: Record<string, string> = { transfer: 'Transferred', death: 'Deceased' }
@@ -128,6 +130,8 @@ export default function PetList({ clientId, allowDelete, renderSelected, onSelec
   }
 
   const selectedPet = pets?.find((p) => p.id === selectedPetId) || null
+  // Due counts for the tabs; reloads when you switch pets so the counts stay current
+  const due = useDueForPets(pets, selectedPetId)
 
   return (
     <>
@@ -173,6 +177,12 @@ export default function PetList({ clientId, allowDelete, renderSelected, onSelec
                 >
                   {p.name}
                   {p.species && <span className="pet-tab-species"> · {p.species}</span>}
+                  {due?.[p.id] &&
+                    (needsAttention(due[p.id]) > 0 ? (
+                      <span className="pet-tab-due">{needsAttention(due[p.id])} due</span>
+                    ) : (
+                      <span className="pet-tab-ok"> ✓</span>
+                    ))}
                 </button>
               ))}
               <button type="button" className="pet-tab ghost" onClick={() => setSelectedPetId(null)}>

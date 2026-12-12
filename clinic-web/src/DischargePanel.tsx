@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DeferVaccines from './DeferVaccines'
+import DueToday from './DueToday'
 import MicrochipLog from './MicrochipLog'
 import VaccineHistory from './VaccineHistory'
 import VaccineLog from './VaccineLog'
@@ -29,6 +30,8 @@ export default function DischargePanel({ pet, client, onLogged, onPetChanged }: 
           <a href={`/client/${client.id}/print/${pet.id}?lang=es`} target="_blank" rel="noreferrer">Español</a>
         </div>
       </div>
+
+      <DueToday pet={pet} refreshKey={refreshKey} />
 
       <VaccineLog
         pet={pet}
