@@ -763,3 +763,19 @@
 .intake .pet-tab.active .pet-tab-due { background: #fff; }
 .intake .pet-tab-ok { color: var(--green); }
 .intake .pet-tab.active .pet-tab-ok { color: #fff; }
+
+/* Pet tags (screen only) */
+.intake .pet-tags { display: inline-flex; gap: 0.15rem; }
+.intake .pet-tag { position: relative; font-size: 1rem; line-height: 1; cursor: help; outline: none; }
+.intake .pet-tag:hover::after,
+.intake .pet-tag:focus::after {
+  content: attr(data-label); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  white-space: nowrap; background: var(--navy); color: #fff; font-family: inherit; font-size: 0.72rem; font-weight: 700;
+  padding: 0.25rem 0.55rem; border-radius: 6px; z-index: 20; pointer-events: none;
+}
+.intake .pet-tab .pet-tags { margin-left: 0.35rem; }
+.intake .pet-tag-picker { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+.intake .pet-tag-toggle { font-family: inherit; font-size: 0.78rem; padding: 0.25rem 0.7rem; border-radius: 999px; border: 1.5px dashed var(--border); background: none; color: var(--text-muted); cursor: pointer; }
+.intake .pet-tag-toggle:hover { border-color: var(--navy); }
+.intake .pet-tag-toggle.on { border-style: solid; border-color: var(--navy); background: var(--navy); color: #fff; }
+.intake .pet-tag-toggle:disabled { opacity: 0.6; cursor: wait; }

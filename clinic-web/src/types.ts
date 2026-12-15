@@ -35,6 +35,7 @@ export interface Pet {
   archive_reason: string | null
   archive_note: string | null
   photo_updated_at: string | null
+  tags: string[] | null
 }
 
 export interface Vaccination {

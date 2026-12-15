@@ -7,6 +7,7 @@ import type { Pet } from './types'
 import VaccineHistory from './VaccineHistory'
 import { useDueForPets } from './hooks/useDueForPets'
 import { needsAttention } from './lib/due'
+import { PetTagBadges, PetTagPicker } from './components/PetTags'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const REASON_LABEL: Record<string, string> = { transfer: 'Transferred', death: 'Deceased' }
@@ -176,6 +177,7 @@ export default function PetList({ clientId, allowDelete, renderSelected, onSelec
                   onClick={() => setSelectedPetId(p.id)}
                 >
                   {p.name}
+                  <PetTagBadges tags={p.tags} />
                   {p.species && <span className="pet-tab-species"> · {p.species}</span>}
                   {due?.[p.id] &&
                     (needsAttention(due[p.id]) > 0 ? (
@@ -224,6 +226,7 @@ export default function PetList({ clientId, allowDelete, renderSelected, onSelec
                   <div className="pet-info">
                     <div className="pet-card-name">
                       {p.name}
+                      <PetTagBadges tags={p.tags} />
                       <span className={`badge ${p.species || ''}`}>{p.species || '?'}</span>
                       {p.archived && (
                         <span className="badge badge-archived">
@@ -247,6 +250,7 @@ export default function PetList({ clientId, allowDelete, renderSelected, onSelec
                       </span>
                       {p.microchip_number && <span># {p.microchip_number}</span>}
                     </div>
+                    {p.id === selectedPetId && !p.archived && <PetTagPicker pet={p} onSaved={load} />}
                   </div>
                   <div className="pet-actions">
                     {!p.archived && (

@@ -52,6 +52,23 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
 
 
 
+  // Every date that had a clinic, from the Events table. A vaccine given on one of these
+  // dates counts as a clinic visit, even if the client didn't re-register that day.
+  const [clinicDates, setClinicDates] = useState<Set<string> | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    sbGet<Array<{ event_date: string }>>('events?select=event_date')
+      .then((rows) => {
+        if (!cancelled) setClinicDates(new Set(rows.map((r) => r.event_date)))
+      })
+      .catch(() => {
+        if (!cancelled) setClinicDates(new Set())
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   // Load (and reload after a log, edit, or delete)
   useEffect(() => {
     let cancelled = false
@@ -247,7 +264,8 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
             <div className="history-groups">
               {groups.map((g) => {
                 const visit = g.visit
-                const kind = visit ? (g.rows.length ? 'clinic' : 'empty') : 'outside'
+                const atClinic = !!visit || (!!g.date && !!clinicDates?.has(g.date))
+                const kind = atClinic ? (g.rows.length ? 'clinic' : 'empty') : 'outside'
                 return (
                   <div key={g.key} className={`history-group ${kind}`}>
                     <div className="history-group-head">
@@ -256,7 +274,7 @@ export default function VaccineHistory({ pet, client, editable, refreshKey = 0 }
                         <span className="history-group-note">
                           {kind === 'clinic' && '· Clinic visit'}
                           {kind === 'empty' && `· Clinic visit · Attended, no vaccines for ${pet.name}`}
-                          {kind === 'outside' && visits !== null && '· Outside clinic (no clinic visit on this date)'}
+                          {kind === 'outside' && visits !== null && clinicDates !== null && '· Outside clinic (no clinic visit on this date)'}
                           {visit?.signed && ' · Waiver signed'}
                         </span>
                       </div>
