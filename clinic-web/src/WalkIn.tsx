@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import SignaturePad from 'signature_pad'
 import { sbGet, sbPost } from './lib/api'
-import { emptyPet, formToPayload, type PetFormValues } from './lib/petForm'
+import { ageMessage, emptyPet, formToPayload, type PetFormValues } from './lib/petForm'
 import { useSettings } from './lib/settings'
 import { waiverSnapshot } from './lib/waiver'
 import PetFields from './PetFields'
@@ -78,6 +78,7 @@ export default function WalkIn({ onSaved, onUseExisting, onClose }: Props) {
     if (!c.name.trim()) return setMsg('Client name is required.')
     if (!pet.name.trim()) return setMsg('Pet name is required.')
     if (!pet.species) return setMsg('Please select a species.')
+    if (ageMessage(pet)) return setMsg(ageMessage(pet))
     setSaving(true)
     setMsg('')
     try {

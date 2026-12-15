@@ -1,4 +1,5 @@
 import { PDFDocument, PDFName, PDFString } from 'pdf-lib'
+import { ageInMonths } from './petAge'
 import type { Client, Pet, Vaccination } from '../types'
 import { request } from './api'
 import { currentSettings } from './settings'
@@ -102,9 +103,11 @@ export async function buildRabiesCert(r: Vaccination, pet: Pet, client: Client):
   setText('Predominent Breed', pet.breed, 9)
   setText('Predominemt Colors/Markings', r.colors_markings || pet.colors_markings, 8)
 
-  if (pet.age != null && !isNaN(Number(pet.age))) {
-    setText('Age', String(pet.age), 9)
-    setRadio('Months/Years', pet.age_unit === 'months' ? 0 : 1)
+  // Age as of today (it counts up from the pet's birth date); months under a year
+  const months = ageInMonths(pet)
+  if (months != null) {
+    setText('Age', String(months < 12 ? months : Math.floor(months / 12)), 9)
+    setRadio('Months/Years', months < 12 ? 0 : 1)
   }
   if (pet.weight != null && !isNaN(Number(pet.weight))) {
     const w = Number(pet.weight)

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import SignaturePad from 'signature_pad'
 import { emptyPet, type PetFormValues } from './lib/petForm'
+import { ageColumns, ageInputProblem, AGE_PROBLEM_TEXT, MONTHS_EN, MONTHS_ES } from './lib/petAge'
 import { logoSrc, useSettings } from './lib/settings'
 import { waiverText } from './lib/waiver'
 import { translateBreed, translateColors } from './lib/spanishPetTerms'
@@ -102,6 +103,10 @@ export default function Registration() {
     const filled = pets.filter((p) => p.name.trim())
     if (!filled.length) return fail("Please enter at least one pet's name.", 'Ingrese el nombre de al menos una mascota.')
     if (filled.some((p) => !p.species)) return fail('Please select a species for each pet.', 'Seleccione la especie de cada mascota.')
+    for (const p of filled) {
+      const problem = ageInputProblem(p)
+      if (problem) return fail(`${p.name.trim()}: ${AGE_PROBLEM_TEXT[problem].en}`, `${p.name.trim()}: ${AGE_PROBLEM_TEXT[problem].es}`)
+    }
     const pad = padRef.current
     if (!pad || pad.isEmpty()) {
       setSigError(true)
@@ -128,8 +133,8 @@ export default function Registration() {
           species: p.species,
           // Spanish answers are saved in English for volunteers and certificates
           breed: translateBreed(p.breed.trim()) || null,
-          age: p.age ? +p.age : null,
-          age_unit: p.age_unit || 'years',
+          // Birth date wins over age; an age becomes an estimated birth month
+          ...ageColumns(p),
           weight: p.weight ? +p.weight : null,
           sex: p.sex,
           altered: p.altered,
@@ -281,6 +286,18 @@ export default function Registration() {
                 </div>
               </Field>
             </div>
+            <Field en="Or birth date, if you know it" es="O fecha de nacimiento, si la sabe">
+              <div className="reg-age">
+                <select value={pet.birth_month} onChange={(e) => setP(active, 'birth_month', e.target.value)}>
+                  <option value="">Month (optional) / Mes (opcional)</option>
+                  {MONTHS_EN.map((m, i) => (
+                    <option key={m} value={String(i + 1)}>{m} / {MONTHS_ES[i]}</option>
+                  ))}
+                </select>
+                <input type="number" inputMode="numeric" placeholder="Year / Año" value={pet.birth_year} onChange={(e) => setP(active, 'birth_year', e.target.value)} />
+              </div>
+              <p className="reg-hint">If you fill in both, we use the birth date. / Si llena ambos, usamos la fecha de nacimiento.</p>
+            </Field>
             <Field en="Weight (lbs)" es="Peso (libras)">
               <input type="number" min="0" step="0.1" value={pet.weight} placeholder="25" onChange={(e) => setP(active, 'weight', e.target.value)} />
             </Field>
