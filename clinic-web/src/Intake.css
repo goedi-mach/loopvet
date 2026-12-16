@@ -790,3 +790,17 @@
 .intake .search-pet.matched .search-pet-name { font-weight: 700; }
 .intake .search-pet .paw-icon { color: var(--text-muted); flex-shrink: 0; }
 .intake .search-pet-meta { font-size: 0.75rem; color: var(--text-muted); }
+
+/* ACE breed and color confirmation (check-in) */
+.intake .ace-box { margin-top: 0.7rem; padding: 0.7rem 0.85rem; border: 1.5px dashed var(--amber, #d97706); border-radius: 8px; background: #fffbeb; font-size: 0.85rem; cursor: default; }
+.intake .ace-box.confirmed { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; border-style: solid; border-color: var(--border); background: #fff; padding: 0.45rem 0.75rem; }
+.intake .ace-label { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.05em; padding: 0.1rem 0.45rem; border-radius: 999px; background: #fef3c7; color: #92400e; margin-right: 0.35rem; }
+.intake .ace-box.confirmed .ace-label { background: var(--green-light, #dcfce7); color: var(--green, #166534); }
+.intake .ace-head { font-weight: 700; color: var(--text); margin-bottom: 0.55rem; }
+.intake .ace-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+@media (max-width: 640px) { .intake .ace-grid { grid-template-columns: 1fr; } }
+.intake .ace-field { display: flex; flex-direction: column; gap: 0.25rem; }
+.intake .ace-field input { font: inherit; font-size: 0.88rem; padding: 0.5rem 0.6rem; border: 1.5px solid var(--border); border-radius: 6px; min-width: 0; }
+.intake .ace-owner { font-size: 0.75rem; color: var(--text-muted); }
+.intake .ace-box .form-actions { margin-top: 0.6rem; }
+.intake .badge.ace-needed { background: #fef3c7; color: #92400e; }

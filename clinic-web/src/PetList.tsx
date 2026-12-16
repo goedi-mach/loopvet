@@ -9,6 +9,7 @@ import VaccineHistory from './VaccineHistory'
 import { useDueForPets } from './hooks/useDueForPets'
 import { needsAttention } from './lib/due'
 import { PetTagBadges, PetTagPicker } from './components/PetTags'
+import AceConfirm from './components/AceConfirm'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const REASON_LABEL: Record<string, string> = { transfer: 'Transferred', death: 'Deceased' }
@@ -234,6 +235,7 @@ export default function PetList({ clientId, allowDelete, renderSelected, onSelec
                     <div className="pet-card-name">
                       {p.name}
                       <PetTagBadges tags={p.tags} />
+                      {!p.archived && !p.ace_confirmed && <span className="badge ace-needed" title="Confirm the ACE breed and color at check-in">ACE ✓ needed</span>}
                       <span className={`badge ${p.species || ''}`}>{p.species || '?'}</span>
                       {p.archived && (
                         <span className="badge badge-archived">
@@ -258,6 +260,7 @@ export default function PetList({ clientId, allowDelete, renderSelected, onSelec
                       {p.microchip_number && <span># {p.microchip_number}</span>}
                     </div>
                     {p.id === selectedPetId && !p.archived && <PetTagPicker pet={p} onSaved={load} />}
+                    {p.id === selectedPetId && !p.archived && <AceConfirm pet={p} onSaved={load} />}
                   </div>
                   <div className="pet-actions">
                     {!p.archived && (

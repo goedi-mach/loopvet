@@ -5,6 +5,8 @@ import { ageColumns, ageInputProblem, AGE_PROBLEM_TEXT, MONTHS_EN, MONTHS_ES } f
 import { logoSrc, useSettings } from './lib/settings'
 import { waiverText } from './lib/waiver'
 import { translateBreed, translateColors } from './lib/spanishPetTerms'
+import AceSuggestions from './components/AceSuggestions'
+import { breedListId, COLOR_LIST_ID, useAceLists } from './lib/ace'
 import './Registration.css'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
@@ -30,6 +32,8 @@ function Field({ en, es, required, children }: { en: string; es: string; require
 export default function Registration() {
   const [client, setClient] = useState(emptyClient)
   const [pets, setPets] = useState<PetFormValues[]>([{ ...emptyPet }])
+  // ACE breed and color names to suggest while typing (people can still type anything)
+  const aceLists = useAceLists()
   const [active, setActive] = useState(0)
   const { settings } = useSettings()
   // Until the person picks a tab, show the waiver in the organization's default language
@@ -260,6 +264,7 @@ export default function Registration() {
               )}
             </div>
 
+            <AceSuggestions lists={aceLists} />
             <div className="reg-row">
               <Field en="Pet Name" es="Nombre" required={active === 0}>
                 <input value={pet.name} placeholder={['Fido', 'Luna', 'Mochi'][active]} autoCapitalize="words" onChange={(e) => setP(active, 'name', titleCase(e.target.value))} />
@@ -274,7 +279,7 @@ export default function Registration() {
             </div>
             <div className="reg-row">
               <Field en="Breed" es="Raza">
-                <input value={pet.breed} placeholder="Mixed / Mestizo" onChange={(e) => setP(active, 'breed', e.target.value)} />
+                <input list={breedListId(pet.species)} value={pet.breed} placeholder="Mixed / Mestizo" onChange={(e) => setP(active, 'breed', e.target.value)} />
               </Field>
               <Field en="Age" es="Edad">
                 <div className="reg-age">
@@ -325,7 +330,7 @@ export default function Registration() {
               </Field>
             </div>
             <Field en="Colors / Markings" es="Colores / Marcas">
-              <input value={pet.colors_markings} placeholder="e.g. Black & white, tabby / Negro y blanco, atigrado" onChange={(e) => setP(active, 'colors_markings', e.target.value)} />
+              <input list={COLOR_LIST_ID} value={pet.colors_markings} placeholder="e.g. Black & white, tabby / Negro y blanco, atigrado" onChange={(e) => setP(active, 'colors_markings', e.target.value)} />
             </Field>
           </div>
 
