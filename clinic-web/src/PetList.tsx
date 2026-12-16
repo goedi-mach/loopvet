@@ -18,16 +18,18 @@ interface Props {
   allowDelete?: boolean
   renderSelected?: (pet: Pet, reload: () => Promise<void>) => ReactNode
   onSelectionChange?: (petId: string | null) => void
+  // Open with this pet already selected (from a pet in the Clinic search results)
+  initialPetId?: string | null
 }
 
-export default function PetList({ clientId, allowDelete, renderSelected, onSelectionChange }: Props) {
+export default function PetList({ clientId, allowDelete, renderSelected, onSelectionChange, initialPetId }: Props) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editValues, setEditValues] = useState<PetFormValues>(emptyPet)
   const [showAdd, setShowAdd] = useState(false)
   const [addValues, setAddValues] = useState<PetFormValues>(emptyPet)
   const [formMsg, setFormMsg] = useState('')
   const [saving, setSaving] = useState(false)
-  const [selectedPetId, setSelectedPetId] = useState<string | null>(null)
+  const [selectedPetId, setSelectedPetId] = useState<string | null>(initialPetId ?? null)
   const [archiveFor, setArchiveFor] = useState<Pet | null>(null)
   const [reason, setReason] = useState('')
   const [reasonNote, setReasonNote] = useState('')

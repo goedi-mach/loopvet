@@ -779,3 +779,14 @@
 .intake .pet-tag-toggle:hover { border-color: var(--navy); }
 .intake .pet-tag-toggle.on { border-style: solid; border-color: var(--navy); background: var(--navy); color: #fff; }
 .intake .pet-tag-toggle:disabled { opacity: 0.6; cursor: wait; }
+
+/* Clinic search: each owner's pets under them */
+.intake .search-summary { font-size: 0.8rem; color: var(--text-muted); margin: -0.4rem 0 0.6rem; }
+.intake .search-mark { background: #fff4c2; color: inherit; padding: 0 2px; border-radius: 3px; }
+.intake .search-pets { display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.5rem; padding-left: 0.75rem; border-left: 2px solid var(--navy-light); }
+.intake .search-pet { display: flex; align-items: center; gap: 0.45rem; min-height: 36px; padding: 0.3rem 0.5rem; border: none; border-radius: 6px; background: none; font-family: inherit; font-size: 0.86rem; color: var(--text); text-align: left; cursor: pointer; }
+.intake .search-pet:hover { background: #fff; box-shadow: inset 0 0 0 1.5px var(--border); }
+.intake .search-pet.matched { background: #fff4c2; }
+.intake .search-pet.matched .search-pet-name { font-weight: 700; }
+.intake .search-pet .paw-icon { color: var(--text-muted); flex-shrink: 0; }
+.intake .search-pet-meta { font-size: 0.75rem; color: var(--text-muted); }

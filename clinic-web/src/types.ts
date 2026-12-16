@@ -41,6 +41,9 @@ export interface Pet {
   birth_estimated: boolean | null
 }
 
+// A pet as the Clinic search returns it (just what the results list shows)
+export type SearchPet = Pick<Pet, 'id' | 'name' | 'species' | 'birth_year' | 'birth_month' | 'birth_estimated' | 'age' | 'age_unit' | 'tags'>
+
 export interface Vaccination {
   id: string
   pet_id: string

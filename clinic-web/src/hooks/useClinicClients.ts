@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { request, sbGet } from '../lib/api'
 import { todayStr } from '../lib/dates'
-import type { Client, EventRow } from '../types'
+import type { Client, EventRow, SearchPet } from '../types'
 
 export type Filter = 'all' | 'registered' | 'discharged'
+
+// Search results: each owner's pets, and which of them matched the search
+export type SearchPets = Record<string, { pets: SearchPet[]; matched: string[] }>
 
 export function useClinicClients() {
   const [todayEvent, setTodayEvent] = useState<EventRow | null>(null)
@@ -14,6 +17,10 @@ export function useClinicClients() {
   const [query, setQuery] = useState('')
   const [count, setCount] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  // Set while search results are showing (null for the clinic's own list)
+  const [searchPets, setSearchPets] = useState<SearchPets | null>(null)
+  // The registration date the clinic's list is for (today, or the last vaccine clinic for a booster)
+  const [listDate, setListDate] = useState<string | null>(null)
 
   const clinicType = todayEvent?.clinic_type || null
 
@@ -55,8 +62,10 @@ export function useClinicClients() {
   useEffect(() => {
     if (!eventsLoaded) return
     async function loadList() {
+      setSearchPets(null)
       if (!clinicType) {
         setClients([])
+        setListDate(null)
         setListMsg('No clinic scheduled today.')
         return
       }
@@ -74,6 +83,7 @@ export function useClinicClients() {
           }
           eventDate = past[0].event_date
         }
+        setListDate(eventDate)
         let path = `clients?select=id,name,email,phone,address,created_at,status,archived,event_date,street,city,state,zip,notes,snip_interest,preferred_language&archived=eq.false&event_date=eq.${eventDate}&order=created_at.asc&limit=200`
         if (filter !== 'all') path += `&status=eq.${filter}`
         const rows: Client[] = await sbGet(path)
@@ -90,19 +100,32 @@ export function useClinicClients() {
   async function search() {
     const q = query.trim()
     if (!q) {
-      setListMsg('Enter a name, email, or phone.')
+      setListMsg('Enter an owner or pet name, email, or phone.')
       setClients([])
+      setSearchPets(null)
       return
     }
     setListMsg('Searching…')
     try {
-      const rows: Client[] = await sbGet(`rpc/search_clients_unaccent?search_term=${encodeURIComponent(q)}`)
-      setClients(rows)
-      setListMsg(rows.length ? '' : 'No clients found.')
+      const rows: Array<{ client: Client; pets: SearchPet[]; matched_pet_ids: string[] }> = await sbGet(
+        `rpc/search_clients_and_pets?search_term=${encodeURIComponent(q)}`
+      )
+      const byClient: SearchPets = {}
+      for (const r of rows) byClient[r.client.id] = { pets: r.pets, matched: r.matched_pet_ids || [] }
+      setSearchPets(byClient)
+      setClients(rows.map((r) => r.client))
+      setListMsg(rows.length ? '' : 'No owners or pets found.')
     } catch (err) {
       setClients([])
+      setSearchPets(null)
       setListMsg(`Error: ${err instanceof Error ? err.message : 'search failed'}`)
     }
+  }
+
+  // Picking a filter always shows the clinic's list again, even from search results
+  function chooseFilter(f: Filter) {
+    setFilter(f)
+    setReloadKey((k) => k + 1)
   }
 
   // Re-fetch the list and count (after a walk-in, a discharge, etc.)
@@ -116,8 +139,8 @@ export function useClinicClients() {
   }
 
   return {
-    todayEvent, filter, setFilter, clients, listMsg,
-    query, setQuery, search, count, reload, updateClient,
+    todayEvent, filter, setFilter: chooseFilter, clients, listMsg,
+    query, setQuery, search, count, reload, updateClient, searchPets, listDate,
   }
 }
 

@@ -25,6 +25,7 @@ interface Props {
   hideProfile?: boolean
   editEventDate?: boolean
   showAttendance?: boolean
+  initialPetId?: string | null
 }
 
 export default function ClientDetail({
@@ -37,6 +38,7 @@ export default function ClientDetail({
   hideProfile,
   editEventDate,
   showAttendance,
+  initialPetId,
 }: Props) {
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({
@@ -269,7 +271,7 @@ export default function ClientDetail({
         </div>
       </div>
 
-      <PetList clientId={client.id} allowDelete={allowDelete} renderSelected={renderPet} onSelectionChange={setOpenPetId} />
+      <PetList clientId={client.id} allowDelete={allowDelete} renderSelected={renderPet} onSelectionChange={setOpenPetId} initialPetId={initialPetId} />
       {/* With a pet open, its History card already shows the clinic visits */}
       {showAttendance && !openPetId && <Attendance client={client} />}
       {showDocuments && <Documents clientId={client.id} />}
