@@ -11,9 +11,7 @@ import Registration from './Registration'
 import Reports from './Reports'
 import RequireRole from './components/RequireRole'
 import StaffHome from './StaffHome'
-import BatchCerts from './BatchCerts'
 import CertificateTools from './CertificateTools'
-import RabiesSubmission from './RabiesSubmission'
 import MergeClients from './MergeClients'
 import UserManagement from './UserManagement'
 import OrgSettingsPage from './OrgSettings'
@@ -91,16 +89,7 @@ export default function App() {
         />
         <Route path="/staff-home.html" element={<Navigate to="/staff-home" replace />} />
         <Route path="/intake" element={<Navigate to="/clinic" replace />} />
-                <Route
-          path="/tools/batch-certs"
-          element={
-            <RequireAuth>
-              <RequireRole roles={['staff', 'admin']}>
-                <BatchCerts />
-              </RequireRole>
-            </RequireAuth>
-          }
-        />
+        <Route path="/tools/batch-certs" element={<Navigate to="/tools/certificates" replace />} />
         <Route
           path="/tools/certificates"
           element={
@@ -111,16 +100,7 @@ export default function App() {
             </RequireAuth>
           }
         />
-        <Route
-          path="/tools/rabies-submission"
-          element={
-            <RequireAuth>
-              <RequireRole roles={['staff', 'admin']}>
-                <RabiesSubmission />
-              </RequireRole>
-            </RequireAuth>
-          }
-        />
+        <Route path="/tools/rabies-submission" element={<Navigate to="/tools/certificates" replace />} />
         <Route
           path="/tools/merge-clients"
           element={
@@ -163,7 +143,7 @@ export default function App() {
         />
         <Route path="/tools/reminders.html" element={<Navigate to="/tools/reminders" replace />} />
         <Route path="/tools/user-management.html" element={<Navigate to="/tools/user-management" replace />} />
-        <Route path="/tools/batch-certs.html" element={<Navigate to="/tools/batch-certs" replace />} />
+        <Route path="/tools/batch-certs.html" element={<Navigate to="/tools/certificates" replace />} />
         <Route path="/tools/merge-clients.html" element={<Navigate to="/tools/merge-clients" replace />} />
                 <Route
           path="/client/:id/print/:petId"

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import ClinicNav from './components/ClinicNav'
 import { errText, sbGetAll } from './lib/api'
 import { getRole } from './lib/auth'
-import { todayStr } from './lib/dates'
+import { fmtShort, todayStr } from './lib/dates'
 import { buildStateLine, STATE_COLUMNS, toStateFile, type ExportRow, type StateLine } from './lib/rabiesExport'
 import { useSettings } from './lib/settings'
-import './Intake.css'
+
+// Certificate Management, right side: rabies vaccines in a date range, as the tab-separated
+// .txt file Animal Control asks for. The review table shows below both panels, full width.
 
 // Only the client columns the file needs (not the large waiver signature)
 const CLIENT_COLS = 'id,name,phone,street,address,city,zip'
@@ -17,7 +18,7 @@ const firstOfMonth = () => todayStr().slice(0, 8) + '01'
 const SHOWN = ['Vacc Date', 'Tag Number', 'Owner Last Name', 'Owner First Name', 'Animal Name', 'Species', 'Sex', 'Breed Code 1', 'Color Code', 'Size', 'Producer', 'Serial #'] as const
 const shownIdx = SHOWN.map((c) => STATE_COLUMNS.indexOf(c))
 
-export default function RabiesSubmission() {
+export default function StateFilePanel() {
   const { settings } = useSettings()
   const isAdmin = getRole() === 'admin'
   const [from, setFrom] = useState(firstOfMonth())
@@ -26,7 +27,7 @@ export default function RabiesSubmission() {
   const [loaded, setLoaded] = useState({ from: '', to: '' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [onlyIssues, setOnlyIssues] = useState(false)
+  const [onlyIssues, setOnlyIssues] = useState(true)
 
   const account = settings.rabies_provider_account
 
@@ -62,95 +63,94 @@ export default function RabiesSubmission() {
   }
 
   const withIssues = lines?.filter((l) => l.issues.length) || []
-  const shown = onlyIssues ? withIssues : lines || []
+  const shown = onlyIssues && withIssues.length ? withIssues : lines || []
 
   return (
-    <div className="intake">
-      <ClinicNav active="certs" />
-      <div className="records-main">
-        <div className="records-head">
-          <div>
-            <div className="page-title">🏛️ State Rabies File</div>
-            <div className="bc-sub">
-              Every rabies vaccine in a date range, as the tab-separated .txt file Animal Control asks for (no header row,
-              ACE breed and color codes). <Link to="/tools/certificates">← Certificate Management</Link>
-            </div>
-          </div>
+    <>
+      <section className="card cm-card">
+        <div className="card-header">
+          <span>State rabies file</span>
+          <span className="cm-badge">TXT</span>
         </div>
-
-        {!account && (
-          <div className="warning-bar">
-            No Provider Account # is set, so that column will be empty.{' '}
-            {isAdmin ? <Link to="/tools/settings">Add it in Settings → Organization.</Link> : 'Ask an admin to add it in Settings.'}
-          </div>
-        )}
-
-        <div className="card">
-          <div className="card-header"><span>Vaccination dates</span></div>
-          <div className="card-body">
-            <div className="bc-row">
-              <div>
-                <label>From</label>
-                <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-              </div>
-              <div>
-                <label>To</label>
-                <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-              </div>
-              <button type="button" className="btn-primary" disabled={loading} onClick={load}>
-                {loading ? 'Loading…' : 'Load Vaccines'}
-              </button>
+        <div className="card-body cm-body">
+          <p className="cm-desc">
+            Rabies vaccines in a date range, in Animal Control’s format (tab-separated, ACE codes).{' '}
+            {account ? (
+              <>Provider account # {account}.</>
+            ) : isAdmin ? (
+              <>No provider account # yet: <Link to="/tools/settings">add it in Settings</Link>.</>
+            ) : (
+              <>No provider account # yet: ask an admin to add it in Settings.</>
+            )}
+          </p>
+          <div className="bc-row">
+            <div>
+              <label htmlFor="cm-from">From</label>
+              <input id="cm-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
             </div>
-            {error && <div className="warning-bar" style={{ marginTop: '1rem' }}>{error}</div>}
-            {lines && lines.length === 0 && (
-              <div className="empty-state">No rabies vaccines between {loaded.from} and {loaded.to}.</div>
+            <div>
+              <label htmlFor="cm-to">To</label>
+              <input id="cm-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+            </div>
+            <button type="button" className="btn-outline cm-load" disabled={loading} onClick={load}>
+              {loading ? 'Loading…' : 'Load'}
+            </button>
+          </div>
+          {error && <div className="warning-bar">{error}</div>}
+          {lines && lines.length === 0 && (
+            <div className="empty-state">No rabies vaccines from {fmtShort(loaded.from)} to {fmtShort(loaded.to)}.</div>
+          )}
+
+          {lines && lines.length > 0 && (
+            <div className="cm-result">
+              <div>
+                <strong>
+                  {lines.length} vaccine{lines.length === 1 ? '' : 's'} · {lines.length - withIssues.length} ready
+                </strong>
+                {withIssues.length > 0 && <div className="cm-warn">{withIssues.length} to check — see below</div>}
+              </div>
+              <button type="button" className="btn-primary" onClick={download}>Download .txt</button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {lines && lines.length > 0 && (
+        <section className="card cm-wide">
+          <div className="card-header">
+            <span>State file review · {fmtShort(loaded.from)} – {fmtShort(loaded.to)}</span>
+            {withIssues.length > 0 && (
+              <label className="rs-toggle">
+                <input type="checkbox" checked={onlyIssues} onChange={(e) => setOnlyIssues(e.target.checked)} /> Show only the{' '}
+                {withIssues.length} to check
+              </label>
             )}
           </div>
-        </div>
-
-        {lines && lines.length > 0 && (
-          <div className="card">
-            <div className="card-header">
-              <span>
-                {lines.length} rabies vaccine{lines.length === 1 ? '' : 's'} · {lines.length - withIssues.length} ready
-                {withIssues.length > 0 && ` · ${withIssues.length} to check`}
-              </span>
-              <button type="button" className="btn-primary btn-small" onClick={download}>⬇ Download .txt file</button>
-            </div>
-            <div className="card-body">
-              {withIssues.length > 0 && (
-                <div className="rs-note">
-                  Vaccines marked ⚠️ are missing something. They are still in the file; fix them first (on the pet’s page)
-                  and load again, or send them as they are.{' '}
-                  <label className="rs-toggle">
-                    <input type="checkbox" checked={onlyIssues} onChange={(e) => setOnlyIssues(e.target.checked)} /> Show only these
-                  </label>
-                </div>
-              )}
-              <div className="table-wrap">
-                <table className="vax-table rs-table">
-                  <thead>
-                    <tr>
-                      <th></th>
-                      {SHOWN.map((c) => <th key={c}>{c}</th>)}
-                      <th>To check</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {shown.map((l) => (
-                      <tr key={l.id} className={l.issues.length ? 'rs-issue' : undefined}>
-                        <td>{l.issues.length ? '⚠️' : '✓'}</td>
-                        {shownIdx.map((i) => <td key={i}>{l.values[i] || '—'}</td>)}
-                        <td className="rs-issues">{l.issues.join(' · ')}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          <div className="table-wrap">
+            <table className="vax-table rs-table">
+              <thead>
+                <tr>
+                  <th></th>
+                  {SHOWN.map((c) => <th key={c}>{c}</th>)}
+                  <th>To check</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((l) => (
+                  <tr key={l.id} className={l.issues.length ? 'rs-issue' : undefined}>
+                    <td>{l.issues.length ? '⚠️' : '✓'}</td>
+                    {shownIdx.map((i) => <td key={i}>{l.values[i] || '—'}</td>)}
+                    <td className="rs-issues">{l.issues.join(' · ')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
-      </div>
-    </div>
+          <p className="rs-note cm-foot">
+            Vaccines to check are still in the file. Fix them on the pet’s page and press Load again, or download as is.
+          </p>
+        </section>
+      )}
+    </>
   )
 }

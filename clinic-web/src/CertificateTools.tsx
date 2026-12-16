@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom'
+import BatchCertsPanel from './BatchCerts'
 import ClinicNav from './components/ClinicNav'
+import StateFilePanel from './RabiesSubmission'
 import './Intake.css'
 
-// Staff Home → Certificate Management: everything to do with rabies certificates in one place
+// Staff Home → Certificate Management: rabies certificates (left) and the state rabies file
+// (right) side by side, each with its own dates and download. The state file's review table
+// shows underneath, full width.
 export default function CertificateTools() {
   return (
     <div className="intake">
@@ -10,21 +14,14 @@ export default function CertificateTools() {
       <div className="records-main">
         <div className="records-head">
           <div>
-            <div className="page-title">📄 Certificate Management</div>
-            <div className="bc-sub">Rabies certificates and the state rabies vaccination file.</div>
+            <Link to="/staff-home" className="cm-back">← Staff Home</Link>
+            <div className="page-title">Certificate Management</div>
+            <div className="bc-sub">Get the rabies certificates for a clinic, and the file Animal Control needs, from one page.</div>
           </div>
         </div>
-        <div className="sh-tiles">
-          <Link to="/tools/batch-certs" className="sh-tile">
-            <div className="sh-tile-icon">🗂️</div>
-            <div className="sh-tile-label">Batch Certificates</div>
-            <div className="sh-tile-sub">Download all rabies certificates from a clinic date</div>
-          </Link>
-          <Link to="/tools/rabies-submission" className="sh-tile">
-            <div className="sh-tile-icon">🏛️</div>
-            <div className="sh-tile-label">State Rabies File</div>
-            <div className="sh-tile-sub">Rabies vaccines in the state’s electronic format</div>
-          </Link>
+        <div className="cm-grid">
+          <BatchCertsPanel />
+          <StateFilePanel />
         </div>
       </div>
     </div>

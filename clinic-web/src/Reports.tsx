@@ -214,7 +214,7 @@ export default function Reports() {
       <div className="records-main">
         <div className="records-head">
           <div className="page-title">📊 Reports & Statistics</div>
-          <Link className="reminder-link" to="/tools/batch-certs">📄 Batch Certificates</Link>
+          <Link className="reminder-link" to="/tools/certificates">📄 Certificates</Link>
         </div>
 
         <div className="controls">
