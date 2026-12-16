@@ -12,7 +12,7 @@ import './Intake.css'
 
 const TOOLS = [
   { to: '/tools/reminders', icon: '📬', label: 'Reminders', sub: 'Email templates & send history' },
-  { to: '/tools/batch-certs', icon: '📄', label: 'Batch Certificates', sub: 'Download all rabies certs by date' },
+  { to: '/tools/certificates', icon: '📄', label: 'Certificate Management', sub: 'Batch certificates & state rabies file' },
   { to: '/tools/merge-clients', icon: '👯', label: 'Merge Tool', sub: 'Merge duplicate client records' },
 ]
 

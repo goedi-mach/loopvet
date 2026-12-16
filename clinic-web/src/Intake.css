@@ -804,3 +804,10 @@
 .intake .ace-owner { font-size: 0.75rem; color: var(--text-muted); }
 .intake .ace-box .form-actions { margin-top: 0.6rem; }
 .intake .badge.ace-needed { background: #fef3c7; color: #92400e; }
+
+/* State rabies file */
+.intake .rs-note { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+.intake .rs-toggle { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 700; color: var(--text); cursor: pointer; margin-left: 0.4rem; }
+.intake .rs-table td, .intake .rs-table th { white-space: nowrap; font-size: 0.8rem; }
+.intake .rs-table tr.rs-issue { background: #fffbeb; }
+.intake .rs-issues { white-space: normal !important; color: #92400e; min-width: 14rem; }

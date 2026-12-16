@@ -149,6 +149,7 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
         take_home_en_url: blankToNull(form.take_home_en_url),
         take_home_es_url: blankToNull(form.take_home_es_url),
         microchip_register_url: blankToNull(form.microchip_register_url),
+        rabies_provider_account: blankToNull(form.rabies_provider_account),
         waiver_en: form.waiver_en.trim(),
         waiver_es: form.waiver_es.trim(),
         updated_at: new Date().toISOString(),
@@ -194,6 +195,16 @@ function SettingsForm({ initial, tab }: { initial: OrgSettings; tab: Tab }) {
               <input type="email" value={form.contact_email || ''} placeholder="info@example.org" onChange={(e) => set('contact_email', e.target.value)} />
             </div>
           </div>
+          <div className="sh-row">
+            <div className="sh-field">
+              <label>Rabies provider account #</label>
+              <input value={form.rabies_provider_account || ''} placeholder="0179" onChange={(e) => set('rabies_provider_account', e.target.value)} />
+            </div>
+          </div>
+          <p className="settings-note">
+            The provider account number Animal Control gave you. It goes in every line of the state rabies file
+            (Staff Home → Certificate Management → State Rabies File).
+          </p>
         </div>
       </div>
 
