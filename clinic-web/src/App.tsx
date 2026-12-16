@@ -12,6 +12,8 @@ import Reports from './Reports'
 import RequireRole from './components/RequireRole'
 import StaffHome from './StaffHome'
 import BatchCerts from './BatchCerts'
+import CertificateTools from './CertificateTools'
+import RabiesSubmission from './RabiesSubmission'
 import MergeClients from './MergeClients'
 import UserManagement from './UserManagement'
 import OrgSettingsPage from './OrgSettings'
@@ -95,6 +97,26 @@ export default function App() {
             <RequireAuth>
               <RequireRole roles={['staff', 'admin']}>
                 <BatchCerts />
+              </RequireRole>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/tools/certificates"
+          element={
+            <RequireAuth>
+              <RequireRole roles={['staff', 'admin']}>
+                <CertificateTools />
+              </RequireRole>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/tools/rabies-submission"
+          element={
+            <RequireAuth>
+              <RequireRole roles={['staff', 'admin']}>
+                <RabiesSubmission />
               </RequireRole>
             </RequireAuth>
           }

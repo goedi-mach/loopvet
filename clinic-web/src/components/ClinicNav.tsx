@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { clearSession, getRole } from '../lib/auth'
 import { useSettings } from '../lib/settings'
 
-type Active = 'clinic' | 'records' | 'reports' | 'staff' | 'batch' | 'merge' | 'users' | 'reminders' | 'settings'
+type Active = 'clinic' | 'records' | 'reports' | 'staff' | 'batch' | 'certs' | 'merge' | 'users' | 'reminders' | 'settings'
 
 const TITLES: Record<Active, string> = {
   clinic: 'Clinic',
@@ -10,6 +10,7 @@ const TITLES: Record<Active, string> = {
   reports: 'Reports',
   staff: 'Staff',
   batch: 'Batch Certificates',
+  certs: 'Certificates',
   merge: 'Merge Tool',
   users: 'Users',
   reminders: 'Reminders',

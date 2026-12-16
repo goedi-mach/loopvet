@@ -26,6 +26,7 @@ export interface OrgSettings {
   take_home_en_url: string | null // after-vaccine take-home sheet, English
   take_home_es_url: string | null // after-vaccine take-home sheet, Spanish
   microchip_register_url: string | null // chip registration link; {chip} = the chip number
+  rabies_provider_account: string | null // Animal Control provider account #, for the state rabies file
   // Waiver wording; see lib/waiver.ts
   waiver_en: string
   waiver_es: string
@@ -49,6 +50,7 @@ export const DEFAULT_SETTINGS: OrgSettings = {
   take_home_en_url: null,
   take_home_es_url: null,
   microchip_register_url: null,
+  rabies_provider_account: null,
   waiver_en: DEFAULT_WAIVER_EN,
   waiver_es: DEFAULT_WAIVER_ES,
 }
