@@ -4,6 +4,7 @@ import type { Client, Pet, Vaccination } from '../types'
 import { request } from './api'
 import { currentSettings } from './settings'
 import { loadVets, signatureUrlPath } from './vets'
+import { aceBreedName, aceColorName, loadAceLists } from './ace'
 
 const TEMPLATES = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/templates`
 
@@ -100,8 +101,15 @@ export async function buildRabiesCert(r: Vaccination, pet: Pet, client: Client):
   // Pet
   setText('Animal Name', pet.name)
   setText('Microchip #', pet.microchip_number, 8)
-  setText('Predominent Breed', pet.breed, 9)
-  setText('Predominemt Colors/Markings', r.colors_markings || pet.colors_markings, 8)
+  // Breed and color print as ACE names once confirmed at check-in, so the paper matches ACE
+  const ace = pet.ace_confirmed ? await loadAceLists().catch(() => null) : null
+  const breedText = (ace && aceBreedName(ace, pet.ace_breed_code)) || pet.breed
+  const colorText = (ace && aceColorName(ace, pet.ace_color_code)) || r.colors_markings || pet.colors_markings
+  if (!pet.ace_confirmed) problems.push('ACE breed and color are not confirmed yet, so the owner’s own words were printed')
+  else if (!ace) problems.push('The ACE breed and color lists could not be loaded, so the owner’s own words were printed')
+  // Some ACE names are long; shrink them to fit the box
+  setText('Predominent Breed', breedText, breedText && breedText.length > 28 ? 6 : 9)
+  setText('Predominemt Colors/Markings', colorText, colorText && colorText.length > 24 ? 6 : 8)
 
   // Age as of today (it counts up from the pet's birth date); months under a year
   const months = ageInMonths(pet)

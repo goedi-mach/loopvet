@@ -39,6 +39,11 @@ export interface Pet {
   birth_year: number | null
   birth_month: number | null
   birth_estimated: boolean | null
+  // ACE (rabies submission) codes: guessed from the owner's words, confirmed at check-in
+  ace_breed_code: string | null
+  ace_color_code: string | null
+  ace_confirmed: boolean | null
+  ace_confirmed_at: string | null
 }
 
 // A pet as the Clinic search returns it (just what the results list shows)

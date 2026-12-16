@@ -1,5 +1,7 @@
 import type { PetFormValues } from './lib/petForm'
 import { MONTHS_EN } from './lib/petAge'
+import AceSuggestions from './components/AceSuggestions'
+import { breedListId, COLOR_LIST_ID, useAceLists } from './lib/ace'
 
 interface Props {
   values: PetFormValues
@@ -9,9 +11,12 @@ interface Props {
 export default function PetFields({ values, onChange }: Props) {
   const set = (field: keyof PetFormValues, value: string) => onChange({ ...values, [field]: value })
   const titleCase = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase())
+  // ACE names to suggest while typing breed and color (anything can still be typed)
+  const aceLists = useAceLists()
 
   return (
     <>
+      <AceSuggestions lists={aceLists} />
       <div className="form-row">
         <div className="form-field">
           <label>Pet Name *</label>
@@ -29,7 +34,7 @@ export default function PetFields({ values, onChange }: Props) {
       <div className="form-row">
         <div className="form-field">
           <label>Breed</label>
-          <input value={values.breed} onChange={(e) => set('breed', e.target.value)} placeholder="Mixed" />
+          <input list={breedListId(values.species)} value={values.breed} onChange={(e) => set('breed', e.target.value)} placeholder="Mixed" />
         </div>
         <div className="form-field">
           <label>Age</label>
@@ -102,7 +107,7 @@ export default function PetFields({ values, onChange }: Props) {
         </div>
         <div className="form-field">
           <label>Colors / Markings</label>
-          <input value={values.colors_markings} onChange={(e) => set('colors_markings', e.target.value)} placeholder="e.g. Black & white, tabby" />
+          <input list={COLOR_LIST_ID} value={values.colors_markings} onChange={(e) => set('colors_markings', e.target.value)} placeholder="e.g. Black & white, tabby" />
         </div>
       </div>
     </>
