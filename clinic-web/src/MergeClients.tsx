@@ -74,7 +74,10 @@ export default function MergeClients() {
     setMsg('')
     setBusy(true)
     try {
-      const rows: MClient[] = await sbGet(`rpc/search_clients_unaccent?search_term=${encodeURIComponent(q)}`)
+      // Only the columns this page shows (not the large waiver signature)
+      const rows: MClient[] = await sbGet(
+        `rpc/search_clients_unaccent?search_term=${encodeURIComponent(q)}&select=id,name,phone,email,street,city,state,zip,event_date,notes`
+      )
       setResults(rows)
       setSearched(true)
     } catch (err) {
