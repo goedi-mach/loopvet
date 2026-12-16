@@ -36,6 +36,9 @@ export interface Pet {
   archive_note: string | null
   photo_updated_at: string | null
   tags: string[] | null
+  birth_year: number | null
+  birth_month: number | null
+  birth_estimated: boolean | null
 }
 
 export interface Vaccination {

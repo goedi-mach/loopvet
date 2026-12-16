@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useLoad } from './hooks/useLoad'
 import { sbDelete, sbGet, sbPatch, sbPost } from './lib/api'
-import { emptyPet, formToPayload, petToForm, type PetFormValues } from './lib/petForm'
+import { ageMessage, emptyPet, formToPayload, petToForm, type PetFormValues } from './lib/petForm'
+import { formatAge } from './lib/petAge'
 import PetForm from './PetForm'
 import type { Pet } from './types'
 import VaccineHistory from './VaccineHistory'
@@ -51,9 +52,11 @@ export default function PetList({ clientId, allowDelete, renderSelected, onSelec
   async function saveEdit() {
     if (!editValues.name.trim()) return setFormMsg('Pet name is required.')
     if (!editValues.species) return setFormMsg('Please select a species.')
+    const ageMsg = ageMessage(editValues)
+    if (ageMsg) return setFormMsg(ageMsg)
     setSaving(true)
     try {
-      await sbPatch(`pets?id=eq.${editingId}`, formToPayload(editValues))
+      await sbPatch(`pets?id=eq.${editingId}`, formToPayload(editValues, pets?.find((x) => x.id === editingId)))
       setEditingId(null)
       setFormMsg('')
       await load()
@@ -67,6 +70,8 @@ export default function PetList({ clientId, allowDelete, renderSelected, onSelec
   async function saveNew() {
     if (!addValues.name.trim()) return setFormMsg('Pet name is required.')
     if (!addValues.species) return setFormMsg('Please select a species.')
+    const ageMsg = ageMessage(addValues)
+    if (ageMsg) return setFormMsg(ageMsg)
     setSaving(true)
     try {
       await sbPost('pets', { client_id: clientId, ...formToPayload(addValues) })
@@ -243,7 +248,7 @@ export default function PetList({ clientId, allowDelete, renderSelected, onSelec
                     </div>
                     <div className="pet-card-meta">
                       {p.breed && <span>{p.breed}</span>}
-                      {p.age != null && <span>{p.age} {p.age_unit === 'months' ? 'mos' : 'yrs'}</span>}
+                      {formatAge(p) && <span title={p.birth_estimated ? 'Estimated from the age given at registration' : undefined}>{formatAge(p)}</span>}
                       {p.weight != null && <span>{p.weight} lbs</span>}
                       <span>
                         {p.microchipped === 'yes' ? '🔖 Microchipped' : p.microchipped === 'no' ? 'No microchip' : 'Microchip unknown'}

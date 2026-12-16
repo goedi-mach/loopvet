@@ -1,4 +1,5 @@
 import type { PetFormValues } from './lib/petForm'
+import { MONTHS_EN } from './lib/petAge'
 
 interface Props {
   values: PetFormValues
@@ -39,6 +40,21 @@ export default function PetFields({ values, onChange }: Props) {
               <option value="months">Months</option>
             </select>
           </div>
+        </div>
+      </div>
+      <div className="form-row">
+        <div className="form-field">
+          <label>Birth date (if known)</label>
+          <div className="age-row">
+            <select value={values.birth_month} onChange={(e) => set('birth_month', e.target.value)}>
+              <option value="">Month (optional)</option>
+              {MONTHS_EN.map((m, i) => (
+                <option key={m} value={String(i + 1)}>{m}</option>
+              ))}
+            </select>
+            <input type="number" inputMode="numeric" placeholder="Year" value={values.birth_year} onChange={(e) => set('birth_year', e.target.value)} />
+          </div>
+          <div className="field-note">If both age and birth date are filled in, the birth date is used.</div>
         </div>
       </div>
       <div className="form-row">

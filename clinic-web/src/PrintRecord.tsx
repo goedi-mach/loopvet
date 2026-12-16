@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AGE_WORDS_EN, AGE_WORDS_ES, formatAge } from './lib/petAge'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { sbGet } from './lib/api'
 import { contactText, useSettings } from './lib/settings'
@@ -98,7 +99,7 @@ export default function PrintRecord() {
 
   const colors = pet.colors_markings || vax.find((v) => v.colors_markings)?.colors_markings || ''
   const address = [client.street || client.address, client.city, client.state, client.zip].filter(Boolean).join(', ')
-  const ageText = pet.age != null ? `${pet.age} ${pet.age_unit === 'months' ? t.mos : t.yrs}` : '—'
+  const ageText = formatAge(pet, lang === 'es' ? AGE_WORDS_ES : AGE_WORDS_EN) ?? '—'
 
   return (
     <div className="print-page">
