@@ -14,6 +14,8 @@ import './Intake.css'
 export default function Clinic() {
   const list = useClinicClients()
   const [selected, setSelected] = useState<Client | null>(null)
+  // A pet tapped in the search results opens with its owner, already selected
+  const [startPetId, setStartPetId] = useState<string | null>(null)
   const [showWalkin, setShowWalkin] = useState(false)
   const [warning, setWarning] = useState('')
   const isAdmin = getRole() === 'admin'
@@ -30,12 +32,14 @@ export default function Clinic() {
 
   function handleWalkinSaved(client: Client) {
     setShowWalkin(false)
+    setStartPetId(null)
     setSelected(client)
     list.reload()
   }
 
   function handleUseExisting(client: Client) {
     setShowWalkin(false)
+    setStartPetId(null)
     setSelected(client)
   }
 
@@ -64,7 +68,8 @@ export default function Clinic() {
         <ClientListCard
           list={list}
           selectedId={selected?.id ?? null}
-          onSelect={(c) => { setShowWalkin(false); setSelected(c) }}
+          onSelect={(c) => { setShowWalkin(false); setStartPetId(null); setSelected(c) }}
+          onSelectPet={(c, petId) => { setShowWalkin(false); setStartPetId(petId); setSelected(c) }}
           headerExtra={
             <button type="button" className="btn-primary btn-small" onClick={() => setShowWalkin(true)}>
               + Walk-in
@@ -81,8 +86,9 @@ export default function Clinic() {
             />
           ) : selected ? (
             <ClientDetail
-              key={selected.id}
+              key={`${selected.id}:${startPetId ?? ''}`}
               client={selected}
+              initialPetId={startPetId}
               onUpdated={handleUpdated}
               allowDelete={isAdmin}
               showDocuments
