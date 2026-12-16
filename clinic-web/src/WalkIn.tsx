@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { CLIENT_LIST_COLUMNS } from './hooks/useClinicClients'
 import SignaturePad from 'signature_pad'
 import { sbGet, sbPost } from './lib/api'
 import { ageMessage, emptyPet, formToPayload, type PetFormValues } from './lib/petForm'
@@ -66,7 +67,8 @@ export default function WalkIn({ onSaved, onUseExisting, onClose }: Props) {
     if (!tokens.length || created) return
     try {
       const rows: Client[] = await sbGet(
-        `rpc/search_clients_unaccent?search_term=${encodeURIComponent(tokens[0])}`
+        // Only the columns the list needs (not the large waiver signature)
+        `rpc/search_clients_unaccent?search_term=${encodeURIComponent(tokens[0])}&select=${CLIENT_LIST_COLUMNS}`
       )
       setDupes(rows.slice(0, 5))
     } catch {

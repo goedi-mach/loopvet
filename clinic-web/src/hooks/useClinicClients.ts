@@ -5,6 +5,10 @@ import type { Client, EventRow, SearchPet } from '../types'
 
 export type Filter = 'all' | 'registered' | 'discharged'
 
+// The client columns lists need. Leaves out the waiver signature and text, which are large.
+export const CLIENT_LIST_COLUMNS =
+  'id,name,email,phone,address,created_at,status,archived,event_date,street,city,state,zip,notes,snip_interest,preferred_language'
+
 // Search results: each owner's pets, and which of them matched the search
 export type SearchPets = Record<string, { pets: SearchPet[]; matched: string[] }>
 
@@ -84,7 +88,7 @@ export function useClinicClients() {
           eventDate = past[0].event_date
         }
         setListDate(eventDate)
-        let path = `clients?select=id,name,email,phone,address,created_at,status,archived,event_date,street,city,state,zip,notes,snip_interest,preferred_language&archived=eq.false&event_date=eq.${eventDate}&order=created_at.asc&limit=200`
+        let path = `clients?select=${CLIENT_LIST_COLUMNS}&archived=eq.false&event_date=eq.${eventDate}&order=created_at.asc&limit=200`
         if (filter !== 'all') path += `&status=eq.${filter}`
         const rows: Client[] = await sbGet(path)
         setClients(rows)
