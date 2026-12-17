@@ -113,8 +113,14 @@ export default function Documents({ clientId, petId, title }: Props) {
     try {
       const rows = await sbDelete(`attachments?id=eq.${d.id}`)
       if (!rows.length) throw new Error('Delete was not allowed for your account')
-      // Record is gone; now remove the file (best effort)
-      await request(`/storage/v1/object/${d.storage_path}`, { method: 'DELETE' }).catch(() => {})
+      // Record is gone; remove the file only if no other pet still uses it
+      // (one sheet can list several pets, each with its own record)
+      const others = await sbGet<{ id: string }[]>(
+        `attachments?storage_path=eq.${encodeURIComponent(d.storage_path)}&select=id&limit=1`,
+      ).catch(() => [{ id: 'unknown' }])
+      if (!others.length) {
+        await request(`/storage/v1/object/${d.storage_path}`, { method: 'DELETE' }).catch(() => {})
+      }
       setDocs((prev) => (prev || []).filter((x) => x.id !== d.id))
     } catch (err) {
       setMsg({ type: 'error', text: err instanceof Error ? err.message : 'Delete failed' })
