@@ -824,3 +824,14 @@
 .intake .rs-table td, .intake .rs-table th { white-space: nowrap; font-size: 0.8rem; }
 .intake .rs-table tr.rs-issue { background: #fffbeb; }
 .intake .rs-issues { white-space: normal !important; color: #92400e; min-width: 14rem; }
+
+/* Certificate Management: fixing a vaccine right in the state file review */
+.intake .cm-wide .card-header { flex-wrap: wrap; gap: 0.6rem; }
+.intake .cm-bulk-msg { padding: 0.6rem 1.25rem 0; font-size: 0.85rem; font-weight: 700; color: var(--green, #166534); }
+.intake .rs-fix-row td { background: #fff; padding: 0 !important; white-space: normal !important; }
+.intake .rs-fix { padding: 0.9rem 1rem; border-left: 3px solid var(--navy); background: #f8faff; }
+.intake .rs-fix-title { font-weight: 800; margin-bottom: 0.6rem; }
+.intake .rs-fix-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+@media (max-width: 760px) { .intake .rs-fix-grid { grid-template-columns: 1fr; } }
+.intake .rs-fix .ace-field input { font: inherit; font-size: 0.88rem; padding: 0.5rem 0.6rem; border: 1.5px solid var(--border); border-radius: 6px; min-width: 0; }
+.intake .rs-fix .form-actions { margin-top: 0.7rem; }
