@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { request, sbDelete, sbGet, sbPost } from './lib/api'
 import { getUserId } from './lib/auth'
 import type { Attachment } from './types'
+import { todayStr } from './lib/dates'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const MAX_MB = 10
@@ -17,6 +18,15 @@ export default function Documents({ clientId, petId, title }: Props) {
   const [open, setOpen] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [msg, setMsg] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
+  const [petName, setPetName] = useState<string | null>(null)
+
+  // Look up the pet's name so new uploads can be named PETNAME-DATE
+  useEffect(() => {
+    if (!petId) return
+    sbGet<{ name: string }[]>(`pets?id=eq.${petId}&select=name`)
+      .then((rows) => setPetName(rows[0]?.name ?? null))
+      .catch(() => {})
+  }, [petId])
 
   useEffect(() => {
     const filter = petId ? `pet_id=eq.${petId}` : `client_id=eq.${clientId}&pet_id=is.null`
@@ -39,7 +49,17 @@ export default function Documents({ clientId, petId, title }: Props) {
     }
     setUploading(true)
     setMsg(null)
-    const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
+    // Pet sheets are named PETNAME-YYYY-MM-DD (plus -2, -3… for a second sheet the same day)
+    const dot = file.name.lastIndexOf('.')
+    const ext = dot > 0 ? file.name.slice(dot).toLowerCase() : ''
+    let displayName = file.name
+    if (petId && petName) {
+      const base = `${petName}-${todayStr()}`
+      const taken = new Set((docs || []).map((d) => d.display_name))
+      displayName = `${base}${ext}`
+      for (let n = 2; taken.has(displayName); n++) displayName = `${base}-${n}${ext}`
+    }
+    const safeName = displayName.replace(/[^a-zA-Z0-9.\-_]/g, '_')
     const folder = petId ? `pets/${petId}` : `clients/${clientId}`
     const path = `${folder}/${Date.now()}_${safeName}`
     try {
@@ -53,7 +73,7 @@ export default function Documents({ clientId, petId, title }: Props) {
           client_id: clientId,
           pet_id: petId ?? null,
           storage_path: `attachments/${path}`,
-          display_name: file.name,
+          display_name: displayName,
           uploaded_by: getUserId(),
         })
         if (!rows.length) throw new Error('The document record was not saved')
