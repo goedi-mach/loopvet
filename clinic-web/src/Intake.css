@@ -805,9 +805,22 @@
 .intake .ace-box .form-actions { margin-top: 0.6rem; }
 .intake .badge.ace-needed { background: #fef3c7; color: #92400e; }
 
-/* State rabies file */
-.intake .rs-note { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; }
-.intake .rs-toggle { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 700; color: var(--text); cursor: pointer; margin-left: 0.4rem; }
+/* Certificate Management: two panels side by side, the state file review below */
+.intake .cm-back { font-size: 0.85rem; font-weight: 700; color: var(--navy); text-decoration: none; }
+.intake .cm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1rem; align-items: stretch; }
+@media (max-width: 900px) { .intake .cm-grid { grid-template-columns: 1fr; } }
+.intake .cm-grid > .card { margin: 0; }
+.intake .cm-card { display: flex; flex-direction: column; }
+.intake .cm-body { display: flex; flex-direction: column; gap: 1rem; flex: 1; }
+.intake .cm-wide { grid-column: 1 / -1; }
+.intake .cm-badge { font-size: 0.72rem; font-weight: 700; color: var(--navy); background: #fff; padding: 0.15rem 0.6rem; border-radius: 999px; }
+.intake .cm-desc { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+.intake .cm-load { border-color: var(--navy); color: var(--navy); min-height: 40px; padding: 0 1.1rem; font-size: 0.88rem; border-radius: 8px; }
+.intake .cm-result { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; background: #f4f7fd; border: 1.5px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; }
+.intake .cm-warn { font-size: 0.8rem; font-weight: 700; color: #92400e; margin-top: 0.15rem; }
+.intake .cm-foot { padding: 0.75rem 1.25rem 1rem; margin: 0; }
+.intake .rs-note { font-size: 0.85rem; color: var(--text-muted); }
+.intake .rs-toggle { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; font-weight: 700; color: var(--text); cursor: pointer; }
 .intake .rs-table td, .intake .rs-table th { white-space: nowrap; font-size: 0.8rem; }
 .intake .rs-table tr.rs-issue { background: #fffbeb; }
 .intake .rs-issues { white-space: normal !important; color: #92400e; min-width: 14rem; }

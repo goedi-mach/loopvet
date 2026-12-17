@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import ClinicNav from './components/ClinicNav'
+import { CLIENT_LIST_COLUMNS } from './hooks/useClinicClients'
 import { sbGetAll } from './lib/api'
-import { todayStr } from './lib/dates'
+import { fmtShort, todayStr } from './lib/dates'
 import { buildRabiesCert } from './lib/rabiesCert'
 import type { Client, Pet, Vaccination } from './types'
-import './Intake.css'
+
+// Certificate Management, left side: every rabies certificate from one clinic date, as a zip.
 
 type Row = Vaccination & { administered_by?: string | null } & {
   pets: (Pet & { clients: Client | null }) | null
@@ -12,7 +13,7 @@ type Row = Vaccination & { administered_by?: string | null } & {
 
 const safe = (s: string) => s.replace(/[^a-zA-Z0-9]/g, '_')
 
-export default function BatchCerts() {
+export default function BatchCertsPanel() {
   const [date, setDate] = useState(todayStr())
   const [rows, setRows] = useState<Row[] | null>(null)
   const [loadedDate, setLoadedDate] = useState('')
@@ -29,8 +30,9 @@ export default function BatchCerts() {
     setRows(null)
     setResult(null)
     try {
+      // Only the client columns a certificate needs (not the large waiver signature)
       const data = await sbGetAll<Row>(
-        `vaccinations?select=*,pets(*,clients(*))&date_given=eq.${date}&vaccine_name=ilike.*Rabies*&order=id.asc`
+        `vaccinations?select=*,pets(*,clients(${CLIENT_LIST_COLUMNS}))&date_given=eq.${date}&vaccine_name=ilike.*Rabies*&order=id.asc`
       )
       setRows(data)
       setLoadedDate(date)
@@ -92,101 +94,64 @@ export default function BatchCerts() {
     }
   }
 
-  return (
-    <div className="intake">
-      <ClinicNav active="batch" />
-      <div className="records-main">
-        <div className="records-head">
-          <div>
-            <div className="page-title">📄 Batch Rabies Certificates</div>
-            <div className="bc-sub">Generate and download all rabies certificates from a clinic date as a zip file.</div>
-          </div>
-        </div>
+  const noTag = rows?.filter((r) => !r.rabies_tag_number).length || 0
 
-        <div className="card">
-          <div className="card-header"><span>Select Clinic Date</span></div>
-          <div className="card-body">
-            <div className="bc-row">
-              <div>
-                <label>Clinic Date</label>
-                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-              </div>
-              <button type="button" className="btn-primary" disabled={loading || busy} onClick={load}>
-                {loading ? 'Loading…' : 'Load Certificates'}
-              </button>
-            </div>
-            {error && <div className="warning-bar" style={{ marginTop: '1rem' }}>{error}</div>}
-            {rows && rows.length === 0 && (
-              <div className="empty-state">No rabies vaccinations found for {loadedDate}.</div>
-            )}
+  return (
+    <section className="card cm-card">
+      <div className="card-header">
+        <span>Rabies certificates</span>
+        <span className="cm-badge">PDF · ZIP</span>
+      </div>
+      <div className="card-body cm-body">
+        <p className="cm-desc">Every rabies certificate from one clinic date, in a single zip file to print or email.</p>
+        <div className="bc-row">
+          <div>
+            <label htmlFor="cm-clinic-date">Clinic date</label>
+            <input id="cm-clinic-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
+          <button type="button" className="btn-outline cm-load" disabled={loading || busy} onClick={load}>
+            {loading ? 'Loading…' : 'Load'}
+          </button>
         </div>
+        {error && <div className="warning-bar">{error}</div>}
+        {rows && rows.length === 0 && <div className="empty-state">No rabies vaccines on {fmtShort(loadedDate)}.</div>}
 
         {rows && rows.length > 0 && (
-          <div className="card">
-            <div className="card-header">
-              <span>{rows.length} Rabies Certificate{rows.length === 1 ? '' : 's'} — {loadedDate}</span>
-              <button type="button" className="btn-primary btn-small" disabled={busy} onClick={downloadAll}>
-                {busy ? 'Working…' : '⬇ Download All as ZIP'}
-              </button>
+          <div className="cm-result">
+            <div>
+              <strong>{rows.length} certificate{rows.length === 1 ? '' : 's'}</strong>
+              <div className="bc-sub">{fmtShort(loadedDate)}</div>
+              {noTag > 0 && <div className="cm-warn">{noTag} without a rabies tag number</div>}
             </div>
+            <button type="button" className="btn-primary" disabled={busy} onClick={downloadAll}>
+              {busy ? 'Working…' : 'Download ZIP'}
+            </button>
+          </div>
+        )}
 
-            {progress && (
-              <div className="bc-progress">
-                <div className="bc-sub">{progress.label}</div>
-                <div className="bc-track">
-                  <div className="bc-fill" style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }} />
-                </div>
-              </div>
-            )}
-
-            {result && (
-              <div className="bc-progress">
-                <div className="sh-success">✓ Downloaded {result.made} certificate{result.made === 1 ? '' : 's'} as a zip file.</div>
-                {result.problems.length > 0 && (
-                  <div className="warning-bar">
-                    Some certificates had problems. Check these before printing:
-                    <ul className="bc-problems">
-                      {result.problems.map((p, i) => <li key={i}>{p}</li>)}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="table-wrap">
-              <table className="rec-table">
-                <thead>
-                  <tr><th>Pet</th><th>Owner</th><th>Rabies Tag</th><th>Vaccine</th><th>Vet</th></tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.id}>
-                      <td>
-                        <strong>{r.pets?.name || '—'}</strong>
-                        <div className="bc-sub">{[r.pets?.species, r.pets?.breed].filter(Boolean).join(' · ')}</div>
-                      </td>
-                      <td>
-                        {r.pets?.clients?.name || '—'}
-                        <div className="bc-sub">{r.pets?.clients?.phone || ''}</div>
-                      </td>
-                      <td>
-                        {r.rabies_tag_number ? (
-                          <span className="sh-pill done">{r.rabies_tag_number}</span>
-                        ) : (
-                          <span className="sh-pill warn">No tag</span>
-                        )}
-                      </td>
-                      <td>{r.vaccine_name || '—'}</td>
-                      <td>{r.administered_by || '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {progress && (
+          <div>
+            <div className="bc-sub">{progress.label}</div>
+            <div className="bc-track">
+              <div className="bc-fill" style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }} />
             </div>
           </div>
         )}
+
+        {result && (
+          <div>
+            <div className="sh-success">✓ Downloaded {result.made} certificate{result.made === 1 ? '' : 's'} as a zip file.</div>
+            {result.problems.length > 0 && (
+              <div className="warning-bar">
+                Some certificates had problems. Check these before printing:
+                <ul className="bc-problems">
+                  {result.problems.map((p, i) => <li key={i}>{p}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   )
 }
