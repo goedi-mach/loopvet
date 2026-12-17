@@ -18,15 +18,17 @@ export default function Documents({ clientId, petId, title }: Props) {
   const [open, setOpen] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [msg, setMsg] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
-  const [petName, setPetName] = useState<string | null>(null)
+  // The client's pets: for naming (PETNAME-DATE) and for the "which pet is this for?" picker
+  const [pets, setPets] = useState<{ id: string; name: string }[]>([])
+  const [pending, setPending] = useState<File | null>(null)
+  const [chosen, setChosen] = useState<string[]>([])
 
-  // Look up the pet's name so new uploads can be named PETNAME-DATE
   useEffect(() => {
     if (!petId) return
-    sbGet<{ name: string }[]>(`pets?id=eq.${petId}&select=name`)
-      .then((rows) => setPetName(rows[0]?.name ?? null))
+    sbGet<{ id: string; name: string }[]>(`pets?client_id=eq.${clientId}&archived=is.false&select=id,name&order=name`)
+      .then(setPets)
       .catch(() => {})
-  }, [petId])
+  }, [clientId, petId])
 
   useEffect(() => {
     const filter = petId ? `pet_id=eq.${petId}` : `client_id=eq.${clientId}&pet_id=is.null`
@@ -38,57 +40,76 @@ export default function Documents({ clientId, petId, title }: Props) {
       })
   }, [clientId, petId])
 
-  async function upload(e: React.ChangeEvent<HTMLInputElement>) {
+  function pickFile(e: React.ChangeEvent<HTMLInputElement>) {
     const input = e.target
     const file = input.files?.[0]
+    input.value = ''
     if (!file) return
     if (file.size > MAX_MB * 1024 * 1024) {
       setMsg({ type: 'error', text: `That file is over ${MAX_MB} MB.` })
-      input.value = ''
       return
     }
+    // A pet with siblings: ask which pets the sheet is for (this pet is ticked already)
+    if (petId && pets.length > 1) {
+      setPending(file)
+      setChosen([petId])
+      return
+    }
+    upload(file, petId ? [petId] : [])
+  }
+
+  async function upload(file: File, petIds: string[]) {
+    setPending(null)
     setUploading(true)
     setMsg(null)
-    // Pet sheets are named PETNAME-YYYY-MM-DD (plus -2, -3… for a second sheet the same day)
+    // Pet sheets are named PETNAME-YYYY-MM-DD ("Otto & Kitty-…" when one sheet covers several pets),
+    // plus -2, -3… if that name is already used for one of those pets
     const dot = file.name.lastIndexOf('.')
     const ext = dot > 0 ? file.name.slice(dot).toLowerCase() : ''
     let displayName = file.name
-    if (petId && petName) {
-      const base = `${petName}-${todayStr()}`
-      const taken = new Set((docs || []).map((d) => d.display_name))
-      displayName = `${base}${ext}`
-      for (let n = 2; taken.has(displayName); n++) displayName = `${base}-${n}${ext}`
-    }
-    const safeName = displayName.replace(/[^a-zA-Z0-9.\-_]/g, '_')
-    const folder = petId ? `pets/${petId}` : `clients/${clientId}`
-    const path = `${folder}/${Date.now()}_${safeName}`
+    const names = petIds.map((id) => pets.find((p) => p.id === id)?.name).filter(Boolean)
     try {
+      if (petIds.length && names.length === petIds.length) {
+        const base = `${names.join(' & ')}-${todayStr()}`
+        const existing = await sbGet<{ display_name: string }[]>(
+          `attachments?pet_id=in.(${petIds.join(',')})&select=display_name`,
+        ).catch(() => docs || [])
+        const taken = new Set(existing.map((d) => d.display_name))
+        displayName = `${base}${ext}`
+        for (let n = 2; taken.has(displayName); n++) displayName = `${base}-${n}${ext}`
+      }
+      const safeName = displayName.replace(/[^a-zA-Z0-9.\-_]/g, '_')
+      const folder = petIds.length ? `pets/${petIds[0]}` : `clients/${clientId}`
+      const path = `${folder}/${Date.now()}_${safeName}`
       await request(`/storage/v1/object/attachments/${path}`, {
         method: 'POST',
         headers: { 'Content-Type': file.type || 'application/octet-stream' },
         body: file,
       })
       try {
-        const rows = await sbPost<Attachment>('attachments', {
+        // One record per pet, all pointing at the same file
+        const record = (pid: string | null) => ({
           client_id: clientId,
-          pet_id: petId ?? null,
+          pet_id: pid,
           storage_path: `attachments/${path}`,
           display_name: displayName,
           uploaded_by: getUserId(),
         })
-        if (!rows.length) throw new Error('The document record was not saved')
-        setDocs((prev) => [rows[0], ...(prev || [])])
+        const rows = await sbPost<Attachment>('attachments', petIds.length ? petIds.map(record) : [record(null)])
+        if (rows.length !== Math.max(petIds.length, 1)) throw new Error('The document record was not saved')
+        const mine = rows.find((r) => r.pet_id === (petId ?? null))
+        if (mine) setDocs((prev) => [mine, ...(prev || [])])
       } catch (err) {
         // Don't leave an orphaned file behind
         await request(`/storage/v1/object/attachments/${path}`, { method: 'DELETE' }).catch(() => {})
         throw err
       }
-      setMsg({ type: 'success', text: 'Uploaded.' })
+      const others = names.length > 1 ? ` for ${names.join(' & ')}` : ''
+      setMsg({ type: 'success', text: `Uploaded${others}.` })
     } catch (err) {
       setMsg({ type: 'error', text: err instanceof Error ? err.message : 'Upload failed' })
     } finally {
       setUploading(false)
-      input.value = ''
     }
   }
 
@@ -127,8 +148,33 @@ export default function Documents({ clientId, petId, title }: Props) {
     }
   }
 
+  function toggle(id: string) {
+    setChosen((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  }
+
   return (
     <div className="card">
+      {pending && (
+        <div className="modal-overlay" onClick={() => setPending(null)}>
+          <div className="modal-box" role="dialog" aria-labelledby="doc-pets-title" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-title" id="doc-pets-title">Which pet is this sheet for?</div>
+            <p className="field-note" style={{ marginTop: 0 }}>
+              📄 {pending.name}<br />Tick more than one if the sheet lists several pets.
+            </p>
+            {pets.map((p) => (
+              <label key={p.id} className="radio-row">
+                <input type="checkbox" checked={chosen.includes(p.id)} onChange={() => toggle(p.id)} /> {p.name}
+              </label>
+            ))}
+            <div className="form-actions" style={{ marginTop: '1rem' }}>
+              <button type="button" className="btn-primary" disabled={!chosen.length} onClick={() => upload(pending, chosen)}>
+                {chosen.length > 1 ? `Upload for ${chosen.length} pets` : 'Upload'}
+              </button>
+              <button type="button" className="btn-link" onClick={() => setPending(null)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="card-header">
         <button type="button" className="section-toggle" onClick={() => setOpen(!open)}>
           <span>📎 {title || 'Documents'}</span>
@@ -149,7 +195,7 @@ export default function Documents({ clientId, petId, title }: Props) {
           <div style={{ marginTop: '0.75rem' }}>
             <label className="btn-outline upload-label">
               {uploading ? 'Uploading…' : '+ Upload'}
-              <input type="file" hidden disabled={uploading} onChange={upload} />
+              <input type="file" hidden disabled={uploading} onChange={pickFile} />
             </label>
           </div>
         </div>

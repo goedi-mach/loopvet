@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Checkout from './Checkout'
 import DeferVaccines from './DeferVaccines'
 import DueToday from './DueToday'
 import MicrochipLog from './MicrochipLog'
@@ -29,6 +30,7 @@ export default function DischargePanel({ pet, client, onLogged, onPetChanged }: 
           {' · '}
           <a href={`/client/${client.id}/print/${pet.id}?lang=es`} target="_blank" rel="noreferrer">Español</a>
         </div>
+        <Checkout pet={pet} client={client} onSeen={onLogged} />
       </div>
 
       <DueToday pet={pet} refreshKey={refreshKey} />
