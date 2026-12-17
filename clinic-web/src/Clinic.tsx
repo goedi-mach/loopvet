@@ -4,6 +4,7 @@ import ClientListCard from './components/ClientListCard'
 import ClinicBanner from './components/ClinicBanner'
 import ClinicNav from './components/ClinicNav'
 import DischargePanel from './DischargePanel'
+import Documents from './Documents'
 import { useClinicClients } from './hooks/useClinicClients'
 import { sbPatch } from './lib/api'
 import { getRole } from './lib/auth'
@@ -95,7 +96,10 @@ export default function Clinic() {
               showAttendance
               onDeleted={handleDeleted}
               renderPet={(pet, reload) => (
-                <DischargePanel key={pet.id} pet={pet} client={selected} onLogged={markDischarged} onPetChanged={reload} />
+                <>
+                  <DischargePanel key={pet.id} pet={pet} client={selected} onLogged={markDischarged} onPetChanged={reload} />
+                  <Documents key={`docs-${pet.id}`} clientId={selected.id} petId={pet.id} title={`${pet.name}'s vaccine sheets`} />
+                </>
               )}
             />
           ) : (
