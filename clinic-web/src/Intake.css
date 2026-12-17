@@ -835,3 +835,7 @@
 @media (max-width: 760px) { .intake .rs-fix-grid { grid-template-columns: 1fr; } }
 .intake .rs-fix .ace-field input { font: inherit; font-size: 0.88rem; padding: 0.5rem 0.6rem; border: 1.5px solid var(--border); border-radius: 6px; min-width: 0; }
 .intake .rs-fix .form-actions { margin-top: 0.7rem; }
+
+/* ── Checkout ── */
+.intake .checkout-btn { margin-left: auto; background: var(--green); }
+.intake .checkout-btn:hover { background: #237049; }
