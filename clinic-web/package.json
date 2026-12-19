@@ -15,7 +15,7 @@
     "pdf-lib": "^1.17.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4",
+    "react-router-dom": "^7.18.8",
     "signature_pad": "^5.1.4"
   },
   "devDependencies": {
